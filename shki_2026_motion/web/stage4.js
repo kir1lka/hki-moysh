@@ -1,11 +1,10 @@
 /* ============================================================================
- * ACT 4 (41.5380s – 48.4445s | Bars 24–28 | MASSIVE DROP 1 — WINS & GRANTS!)
+ * ACT 4 (41.5380s – 48.4445s | Bars 24–28 | MASSIVE DROP 1 — WINS & GRANTS!) — v6
  *   - PIN 3 Electric Cobalt (#0047FF) Swiss Op-Art Glyph Matrix (◎ <-> ✳)
- *   - REAL SHKI 2026 PHOTOS TINTED ELECTRIC COBALT BLUE layered directly on the
- *     background behind the white glyph matrix (User photo 3 feedback!)
- *   - 4B CV clutter scene COMPLETELY REMOVED (User photo 4 feedback!)
- *   - ZERO dots (•), ZERO slashes (//), clean big readable achievement stats +
- *     silky pixelization transitions between every stat and into Act 5!
+ *   - REAL SHKI 2026 PHOTOS TINTED ELECTRIC COBALT BLUE on the background
+ *   - Floating 3D camera parallax (camFloat) + real FFT audio pulse on glyphs
+ *   - Glowing Pink/Magenta & Cyan Bayer-Pixelated Aura Zones + 3D Halftone Stars
+ *   - ZERO dots (•), ZERO slashes (//), ZERO equalizers!
  * ============================================================================ */
 (() => {
   const E = window.SHKI;
@@ -14,7 +13,8 @@
     clamp, clamp01, lerp, invLerp,
     aeBellSoft, smoothstep,
     pow2In, pow4In, expoOut,
-    roundRectPath, drawCover, cache
+    applyLayer3D, camFloat, roundRectPath, drawCover,
+    getAudio, drawHalftoneStar3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.DROP1;       // 41.5380s (Bar 24 — DROP 1!)
@@ -58,6 +58,7 @@
     t0: T0,
     t1: T1,
     draw(ctx, t) {
+      const aud = getAudio(t);
       const lt = t - T0;
       const kick = beatPulse(t, 96, 0.16);
 
@@ -75,9 +76,17 @@
       const barU = barTLocal / BAR;
       const st = STATS[barIdx];
 
-      // Smooth pixel transition between the 4 stat cards!
       const cutInPix  = barIdx > 0 ? (1 + 28 * pow2In(clamp01(1 - barTLocal / 0.24))) : 1;
       const cutOutPix = barIdx < 3 ? (1 + 28 * pow2In(clamp01((barTLocal - (BAR - 0.22)) / 0.22))) : 1;
+
+      // Floating 3D camera drift for rich depth parallax!
+      const fl = camFloat(t, 0.95);
+      const cam = {
+        x: fl.dx,
+        y: fl.dy,
+        zoom: inScale * fl.dZoom * (1 + kick * 0.012),
+        roll: fl.dRoll,
+      };
 
       // 1. Solid Electric Cobalt Base (#0047FF)
       ctx.fillStyle = "#0047FF";
@@ -87,7 +96,7 @@
       ctx.globalAlpha = exitFade;
       ctx.translate(exitX, 0);
 
-      // 2. REAL SHKI 2026 PHOTO TINTED ELECTRIC COBALT BLUE ON THE BACKGROUND! (User photo 3!)
+      // 2. REAL SHKI 2026 PHOTO TINTED ELECTRIC COBALT BLUE ON THE BACKGROUND!
       const bgImg = cache.images[st.photo];
       if (bgImg) {
         duoCtx.fillStyle = "#002A99";
@@ -96,7 +105,6 @@
         duoCtx.filter = "grayscale(100%) contrast(135%) brightness(105%)";
         drawCover(duoCtx, bgImg, 0, 0, 960, 540, lerp(1.04, 1.14, aeBellSoft(barU)), 0, -0.04);
         duoCtx.filter = "none";
-        // Electric cobalt duotone tint overlay
         duoCtx.globalCompositeOperation = "multiply";
         duoCtx.fillStyle = "#0058FF";
         duoCtx.fillRect(0, 0, 960, 540);
@@ -106,32 +114,45 @@
         duoCtx.restore();
 
         ctx.save();
-        ctx.globalAlpha = 0.62;
-        ctx.drawImage(duoCanvas, 0, 0, W, H);
+        applyLayer3D(ctx, { x: cam.x * 0.5, y: cam.y * 0.5, zoom: 1.06, roll: cam.roll * 0.45 }, 0, 0, -200);
+        ctx.globalAlpha = 0.64;
+        ctx.drawImage(duoCanvas, -1120, -640, 2240, 1280);
         ctx.restore();
       }
 
-      // 3. Full-bleed Pin 3 Swiss Grid (32x18) of crisp white ◎ <-> ✳ glyphs over blue photo!
-      const cols = 32, rows = 18;
-      const cw = W / cols, ch = H / rows;
+      // 2.5 Subtle Pink/Magenta & Cyan Bayer-Pixelated Aura Zones glowing at the cobalt periphery!
+      drawPixelAuraZones(ctx, cam, t, {
+        alpha: 0.68,
+        cell: 18,
+        worldZ: -120,
+        zones: [
+          { x: -740, y: -330, r: 420, col: [255, 58, 152], spd: 0.48, ph: 0.3 + barIdx },
+          { x:  750, y:  330, r: 440, col: [255, 58, 152], spd: 0.42, ph: 2.1 + barIdx },
+          { x:  720, y: -310, r: 360, col: [92, 232, 245], spd: 0.52, ph: 3.9 + barIdx },
+          { x: -720, y:  320, r: 360, col: [92, 232, 245], spd: 0.44, ph: 5.2 + barIdx },
+        ],
+      });
+
+      // 3. Full-bleed Pin 3 Swiss Grid (32x18) of crisp white ◎ <-> ✳ glyphs floating in 3D!
+      const cols = 34, rows = 20;
+      const spanW = 2240, spanH = 1280;
+      const cw = spanW / cols, ch = spanH / rows;
       const waveT = lt * 3.8 + barIdx * 1.4;
 
       ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.scale(inScale * (1 + kick * 0.015), inScale * (1 + kick * 0.015));
-      ctx.translate(-W / 2, -H / 2);
+      applyLayer3D(ctx, cam, 0, 0, -45);
       ctx.strokeStyle = "rgba(255,255,255,0.88)";
       ctx.fillStyle = "rgba(255,255,255,0.88)";
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const cx = (c + 0.5) * cw;
-          const cy = (r + 0.5) * ch;
+          const cx = (c + 0.5) * cw - spanW / 2;
+          const cy = (r + 0.5) * ch - spanH / 2;
           const dx = (c - cols / 2) * 0.24;
           const dy = (r - rows / 2) * 0.24;
           const dist = Math.hypot(dx, dy);
           const val = (Math.sin(dx * 0.95 + dy * 0.72 - waveT) + Math.cos(dist * 1.25 - waveT * 1.3)) * 0.5;
-          const rad = 14.0 + kick * 2.0;
+          const rad = 13.5 + kick * 2.2 + aud.bass * 2.4;
 
           if (val > 0.14) {
             const spokes = 8;
@@ -159,21 +180,21 @@
       }
       ctx.restore();
 
-      // 4. Clean Architectural Black Swiss Stat Slab (ZERO slashes, ZERO dots!)
+      // 4. Clean Architectural Black Swiss Stat Slab floating in 3D parallax!
       const uCard = clamp01(barTLocal / 0.24);
-      const cardScale = lerp(1.10, 1.0, expoOut(uCard)) * (1 + kick * 0.010);
+      const cardScale = lerp(1.10, 1.0, expoOut(uCard)) * (1 + kick * 0.012);
       const slabW = 1280;
       const slabH = 380;
 
       ctx.save();
-      ctx.translate(W / 2, H / 2);
+      applyLayer3D(ctx, cam, 0, 0, 38);
       ctx.scale(cardScale, cardScale);
 
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
       roundRectPath(ctx, -slabW / 2 + 16, -slabH / 2 + 16, slabW, slabH, 14);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(6,6,10,0.94)";
+      ctx.fillStyle = "rgba(6,6,10,0.95)";
       roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
       ctx.fill();
       ctx.strokeStyle = "#FFFFFF";
@@ -196,6 +217,14 @@
       ctx.fillText(st.detail, 0, 122);
       ctx.restore();
 
+      // 5. Tumbling Pinterest Halftone 3D Stars flanking the stat slab!
+      drawHalftoneStar3D(ctx, 215, 215, 96, t, {
+        seed: 1.9 + barIdx, alpha: 0.92, dotStep: 5, audioBoost: aud.bass,
+      });
+      drawHalftoneStar3D(ctx, W - 215, H - 215, 102, t, {
+        seed: 5.7 + barIdx, alpha: 0.92, dotStep: 5, audioBoost: aud.mid,
+      });
+
       ctx.restore();
 
       return {
@@ -203,8 +232,8 @@
         dirBlurX: uExit > 0 ? -32 * pow4In(uExit) : 0,
         chroma: kick * 1.6 + (uIn < 1 ? 4.0 * (1 - expoOut(uIn)) : 0) + (uExit > 0 ? 4.5 * pow4In(uExit) : 0),
         pixelate: Math.max(inPix, exitPix, cutInPix, cutOutPix),
-        bloom: 0.12,
-        vignette: 0.16,
+        bloom: 0.14,
+        vignette: 0.18,
         matteLift: 0.0,
       };
     }

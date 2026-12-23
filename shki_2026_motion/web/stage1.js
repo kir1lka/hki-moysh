@@ -1,11 +1,12 @@
 /* ============================================================================
- * ACT 1 (0.000s – 13.9121s | Bars 0–8 | Acapella Intro) — MASTER v2
- *   1A (0.00–3.55s):  Bayer-Dithered Amphitheater + Prismatic Lens + 3D Ring + Waterfall
- *   1B (3.55–7.01s):  PIN 1 — 6 BIG WORDS streaming out of the Mosaic Silhouette via
- *                     chunky pixel-to-crisp emergence (3 Left + 3 Right, ZERO dots!)
- *   1C (7.01–10.46s): Silky Pixel-Transition -> 2.5D Real SHKI Kids & Spaces + Waterfall Cut
- *   1D (10.46–13.91s): Silky Pixel-Transition -> Clean Giant "ИТОГИ ГОДА 2026" +
- *                     immediately readable bold summary line (NO tiny late pills!)
+ * ACT 1 (0.000s – 13.9121s | Bars 0–8 | Acapella Intro) — MASTER v3
+ *   1A (0.00–3.55s):  Loop-matched dark fade-in + Real Track Equalizer +
+ *                     Halftone 3D Stars + True 3D Spinning SHKI Ring with moving
+ *                     letters wrapping around "ШКОЛА КРЕАТИВНЫХ ИНДУСТРИЙ"
+ *   1B (3.55–7.01s):  PIN 1 — Track-reactive ASCII/Wave backdrop + 6 words
+ *                     scattered organically inside safe margins (ZERO dots!)
+ *   1C (7.01–10.46s): 2.5D Real SHKI Kids & Spaces + live audio equalizer/stars
+ *   1D (10.46–13.91s): Clean Giant "ИТОГИ ГОДА 2026" (NO stats pill!) + radial EQ
  * ============================================================================ */
 (() => {
   const E = window.SHKI;
@@ -14,7 +15,8 @@
     clamp, clamp01, lerp, invLerp, logLerp,
     aeBellSoft, smoothstep,
     pow2In, pow2Out, pow3In, pow4In, pow4Out, expoOut,
-    applyLayer3D, resetShadow, roundRectPath, drawCover, drawDust3D,
+    applyLayer3D, camFloat, resetShadow, roundRectPath, drawCover, drawDust3D,
+    getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawPixelAuraZones,
     hash1, cache
   } = E;
 
@@ -64,105 +66,159 @@
     }
   }
 
+  // Helper: subtle kinetic dark dot-grid + sweeping optical hairlines (no boring static zooming photo!)
+  function drawKineticGridBg(ctx, cam, t, aud, alpha = 1.0) {
+    ctx.save();
+    applyLayer3D(ctx, cam, 0, 0, -240);
+    const cell = 54;
+    const cols = 42, rows = 26;
+    const driftX = (t * 24) % cell;
+    const driftY = (t * 14) % cell;
+    const step10 = Math.floor(t * 10);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = (c - cols / 2 + 0.5) * cell + driftX;
+        const py = (r - rows / 2 + 0.5) * cell + driftY;
+        const dNorm = Math.hypot(px / 860, py / 500);
+        if (dNorm > 1.30) continue;
+        const bIdx = Math.min(23, Math.floor(clamp01(dNorm) * 22));
+        const bandVal = aud.bands[bIdx];
+        const baseA = (0.06 + 0.16 * bandVal) * clamp01(1.30 - dNorm) * alpha;
+        ctx.fillStyle = `rgba(220,235,255,${baseA})`;
+        const ds = 2.0 + bandVal * 2.8;
+        ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
+
+        // Occasional crisp chromatic Bayer pixel spark reactive to track highs
+        const h = hash1(c * 83 + r * 41 + step10 * 13.7);
+        if (dNorm > 0.38 && h > (0.976 - aud.high * 0.016)) {
+          const colsArr = ["#FF4E8C", "#5CE1E6", "#F5D000", "#1048D8", "#FFFFFF"];
+          ctx.fillStyle = colsArr[Math.floor(hash1(h * 119.3) * colsArr.length)];
+          ctx.globalAlpha = (0.38 + 0.45 * aud.rms) * clamp01(1.26 - dNorm) * alpha;
+          const sz = 12 + bandVal * 10;
+          ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    // Subtle concentric optical guide rings breathing to bass
+    const br = 1 + aud.bass * 0.05;
+    ctx.strokeStyle = `rgba(255,255,255,${0.08 * alpha})`;
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([6, 16]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 420 * br, t * 0.15, t * 0.15 + Math.PI * 1.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 620 * br, -t * 0.11, -t * 0.11 + Math.PI * 1.45);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   // =========================================================================
-  // 1A: 0.000s – 3.552s — Bayer Amphitheater + Prismatic Lens + 3D Ring
+  // 1A: 0.000s – 3.552s — Seamless Loop Intro + Audio EQ + Halftone Stars +
+  //                       True 3D Rotating Cylindrical SHKI Ring!
   // =========================================================================
   function draw1A(ctx, t) {
+    const aud = getAudio(t);
     const uAll = invLerp(0.0, B2, t);
+    // Smooth dark fade-in for seamless loop with Act 6B-2 dark fade-out!
+    const loopFadeIn = smoothstep(invLerp(0.0, 0.46, t));
     const uExit = invLerp(B2 - 0.36, B2, t);
     const exitScale = 1 + 0.22 * pow3In(uExit);
     const exitAlpha = 1 - 0.78 * smoothstep(uExit);
     const exitPix = 1 + 36 * pow2In(uExit);
 
+    const fl = camFloat(t, 1.05);
     const cam = {
-      x: lerp(-18, 16, aeBellSoft(uAll)),
-      y: lerp(10, -8, aeBellSoft(uAll)),
-      zoom: logLerp(0.94, 1.06, aeBellSoft(uAll)) * exitScale,
-      roll: lerp(-0.009, 0.006, aeBellSoft(uAll)),
+      x: lerp(-24, 28, aeBellSoft(uAll)) + fl.dx,
+      y: lerp(16, -16, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(0.96, 1.04, aeBellSoft(uAll)) * fl.dZoom * exitScale,
+      roll: lerp(-0.012, 0.010, aeBellSoft(uAll)) + fl.dRoll,
     };
 
     ctx.fillStyle = "#070708";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
-    ctx.globalAlpha = exitAlpha;
+    ctx.globalAlpha = loopFadeIn * exitAlpha;
 
-    // Smooth Bayer-dithered SHKI amphitheater backdrop
-    const step10 = Math.floor(t * 10);
+    // 1. DARKER Monochrome Pixelated Bayer SHKI amphitheater backdrop (steady parallax!)
     const bgDith = cache.dithers["shki_hall_vr"];
     if (bgDith) {
       ctx.save();
-      applyLayer3D(ctx, cam, 0, 0, -320);
-      ctx.globalAlpha = lerp(0.18, 0.36, smoothstep(invLerp(0.0, 1.4, t)));
+      applyLayer3D(ctx, { x: cam.x * 0.5, y: cam.y * 0.5, zoom: 1.0, roll: cam.roll * 0.5 }, 0, 0, -280);
+      ctx.globalAlpha = lerp(0.18, 0.28, smoothstep(invLerp(0.0, 1.0, t)));
+      ctx.filter = "grayscale(90%) contrast(120%) brightness(82%)";
       drawCover(ctx, bgDith, -1240, -720, 2480, 1440, 1.04, 0, 0);
-      const vg = ctx.createRadialGradient(0, 0, 180, 0, 0, 1280);
-      vg.addColorStop(0, "rgba(7,7,8,0.42)");
-      vg.addColorStop(0.55, "rgba(7,7,8,0.52)");
-      vg.addColorStop(1, "rgba(7,7,8,0.92)");
+      ctx.filter = "none";
+      const vg = ctx.createRadialGradient(0, 0, 160, 0, 0, 1220);
+      vg.addColorStop(0, "rgba(5,5,7,0.48)");
+      vg.addColorStop(0.55, "rgba(5,5,7,0.68)");
+      vg.addColorStop(1, "rgba(5,5,7,0.96)");
       ctx.fillStyle = vg;
       ctx.fillRect(-1240, -720, 2480, 1440);
       ctx.restore();
     }
 
-    // Gentle perimeter pixel sparks
-    ctx.save();
-    applyLayer3D(ctx, cam, 0, 0, -180);
-    const pCell = 40;
-    const pCols = 52, pRows = 30;
-    const uGridIn = expoOut(invLerp(0.05, 1.4, t));
-    for (let r = 0; r < pRows; r++) {
-      for (let c = 0; c < pCols; c++) {
-        const px = (c - pCols / 2 + 0.5) * pCell;
-        const py = (r - pRows / 2 + 0.5) * pCell;
-        const dNorm = Math.hypot(px / 760, py / 440);
-        if (dNorm > 0.42 && dNorm < 1.32 && ((c + r) % 2 === 0)) {
-          ctx.fillStyle = `rgba(255,255,255,${0.09 * uGridIn * clamp01(1.32 - dNorm)})`;
-          ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
-        }
-        const h = hash1(c * 83 + r * 41 + step10 * 13.7);
-        if (dNorm > 0.48 && dNorm < 1.24 && h > 0.972) {
-          const cols = ["#E62020", "#F5D000", "#1048D8", "#5CE1E6", "#FFFFFF"];
-          ctx.fillStyle = cols[Math.floor(hash1(h * 119.3) * cols.length)];
-          ctx.globalAlpha = 0.48 * uGridIn * clamp01(1.26 - dNorm);
-          ctx.fillRect(px - 10, py - 10, 20, 20);
-          ctx.globalAlpha = 1;
-        }
-      }
-    }
-    ctx.restore();
-
-    // Soft wide prismatic brandbook wash (gentle, smooth — zero hard ball!)
-    const uPrism = invLerp(0.04, 1.65, t);
-    const pScale = logLerp(0.55, 1.55, aeBellSoft(uPrism));
+    // 2. Soft Wide Prismatic Lens Wash gently breathing to track energy
+    const uPrism = invLerp(0.02, 1.35, t);
+    const pScale = logLerp(0.75, 1.38, aeBellSoft(uPrism)) * (1 + aud.bass * 0.08);
     ctx.save();
     applyLayer3D(ctx, cam, 0, -20, -240);
-    ctx.rotate(lerp(-0.36, -0.18, aeBellSoft(uAll)));
+    ctx.rotate(lerp(-0.34, -0.14, aeBellSoft(uAll)));
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = smoothstep(uPrism) * 0.48;
+    ctx.globalAlpha = smoothstep(uPrism) * (0.30 + 0.14 * aud.rms);
     ctx.drawImage(cache.prismWarm, -620 * pScale, -520 * pScale, 1240 * pScale, 920 * pScale);
-    ctx.globalAlpha = smoothstep(uPrism) * 0.44;
+    ctx.globalAlpha = smoothstep(uPrism) * (0.28 + 0.14 * aud.mid);
     ctx.drawImage(cache.prismCool, -640 * pScale, -280 * pScale, 1280 * pScale, 920 * pScale);
     ctx.restore();
 
-    // Official 3D SHKI Ring Logo
-    const uRing = invLerp(0.16, 1.50, t);
+    // 3. Organic Pink/Magenta & Cobalt-Cyan Pixelized Aura Zones (ZERO equalizer!)
+    drawPixelAuraZones(ctx, cam, t, {
+      alpha: 0.78 * smoothstep(uPrism),
+      cell: 18,
+      worldZ: -170,
+    });
+
+    // 4. Pinterest-inspired 3D Tumbling Halftone Dithered 4-Point Stars!
+    const starIn = smoothstep(invLerp(0.18, 0.95, t));
+    if (starIn > 0.01) {
+      drawHalftoneStar3D(ctx, 255, 248, 122, t, {
+        seed: 1.4, rxSpeed: 0.65, rySpeed: 1.05, rzSpeed: 0.28,
+        alpha: 0.88 * starIn, dotStep: 5, audioBoost: aud.bass,
+      });
+      drawHalftoneStar3D(ctx, W - 260, H - 270, 108, t, {
+        seed: 4.7, rxSpeed: -0.58, rySpeed: 0.96, rzSpeed: -0.34,
+        alpha: 0.84 * starIn, dotStep: 5, audioBoost: aud.mid,
+      });
+      drawHalftoneStar3D(ctx, W - 295, 235, 58, t, {
+        seed: 9.1, rxSpeed: 0.92, rySpeed: -1.25, rzSpeed: 0.45,
+        alpha: 0.65 * starIn, dotStep: 4, audioBoost: aud.high,
+      });
+    }
+
+    // 5. Official 3D SHKI Ring Logo (restored official asset with smooth gentle rotation & bass breath!)
+    const uRing = invLerp(0.10, 1.35, t);
     if (cache.logos.ring_solid_light && uRing > 0) {
       ctx.save();
       applyLayer3D(ctx, cam, 0, -34, 48);
-      const rScale = logLerp(1.16, 0.48, expoOut(uRing));
-      ctx.rotate(lerp(-0.14, 0.03, aeBellSoft(uAll)));
-      ctx.globalAlpha = smoothstep(clamp01(uRing * 1.8)) * 0.22;
+      const rScale = logLerp(1.10, 0.48, expoOut(uRing)) * (1 + aud.bass * 0.025);
+      ctx.rotate(lerp(-0.14, 0.04, aeBellSoft(uAll)));
+      ctx.globalAlpha = smoothstep(clamp01(uRing * 1.8)) * 0.24;
       const rw = 2350 * rScale;
       const rh = 1285 * rScale;
       ctx.drawImage(cache.logos.ring_solid_light, -rw / 2, -rh / 2, rw, rh);
       ctx.restore();
     }
 
-    // Editorial Waterfall Entry
+    // 6. Editorial Waterfall Headline ("ШКОЛА КРЕАТИВНЫХ ИНДУСТРИЙ")
     const lines = [
-      { text: "ШКОЛА",       t0: B0 + 0.06, dur: 0.24, yOff: 80, y: -146, font: '800 124px "Golos Text", "Bahnschrift", sans-serif', color: "#F5F2EC" },
-      { text: "КРЕАТИВНЫХ",  t0: B0 + 0.43, dur: 0.22, yOff: 62, y: -22,  font: 'italic 400 120px "Times New Roman", "Georgia", serif', color: "#FFFFFF" },
-      { text: "ИНДУСТРИЙ",   t0: B0 + 0.86, dur: 0.22, yOff: 58, y: 102,  font: '800 124px "Golos Text", "Bahnschrift", sans-serif', color: "#F5F2EC" },
+      { text: "ШКОЛА",       t0: B0 + 0.04, dur: 0.24, yOff: 76, y: -146, font: '800 124px "Golos Text", "Bahnschrift", sans-serif', color: "#F5F2EC" },
+      { text: "КРЕАТИВНЫХ",  t0: B0 + 0.40, dur: 0.22, yOff: 60, y: -22,  font: 'italic 400 120px "Times New Roman", "Georgia", serif', color: "#FFFFFF" },
+      { text: "ИНДУСТРИЙ",   t0: B0 + 0.82, dur: 0.22, yOff: 56, y: 102,  font: '800 124px "Golos Text", "Bahnschrift", sans-serif', color: "#F5F2EC" },
     ];
 
     ctx.save();
@@ -177,49 +233,54 @@
       ctx.beginPath();
       ctx.rect(-920, ln.y - 82, 1840, 164);
       ctx.clip();
+      ctx.shadowColor = "rgba(0,0,0,0.72)";
+      ctx.shadowBlur = 28;
       ctx.font = ln.font;
       ctx.fillStyle = ln.color;
       ctx.fillText(ln.text, 0, ln.y + dy);
+      resetShadow(ctx);
       ctx.restore();
     }
 
     // Clean subtitle (ZERO dots, ZERO slashes!)
-    const uSub = invLerp(barT(1), barT(1) + 0.55, t);
+    const uSub = invLerp(barT(1), barT(1) + 0.50, t);
     if (uSub > 0) {
-      const ruleW = 360 * expoOut(uSub);
-      ctx.strokeStyle = "rgba(255,255,255,0.40)";
+      const ruleW = 330 * expoOut(uSub);
+      ctx.strokeStyle = "rgba(255,255,255,0.42)";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.moveTo(-ruleW, 295);
-      ctx.lineTo(ruleW, 295);
+      ctx.moveTo(-ruleW, 272);
+      ctx.lineTo(ruleW, 272);
       ctx.stroke();
 
       ctx.globalAlpha = smoothstep(uSub);
       ctx.font = '700 28px "Golos Text", sans-serif';
       ctx.fillStyle = "rgba(245,242,236,0.95)";
-      ctx.fillText("Город Строитель, Итоги 2026", 0, 342);
+      ctx.fillText("Город Строитель", 0, 316);
     }
     ctx.restore();
 
-    drawDust3D(ctx, cam, t, "245,240,232", 0.8);
+    drawDust3D(ctx, cam, t, "245,240,232", 0.75);
     ctx.restore();
 
     return {
       zoomBlur: uExit > 0 ? 0.055 * pow3In(uExit) : 0,
-      chroma: uExit > 0 ? 5.0 * pow3In(uExit) : 0.4,
-      pixelate: Math.max(1 + 24 * pow2In(clamp01(1 - t / 0.35)), exitPix),
+      chroma: uExit > 0 ? 5.0 * pow3In(uExit) : (0.35 + aud.bass * 0.8),
+      pixelate: Math.max(1, exitPix),
       bloom: 0.34,
-      vignette: 0.36,
+      vignette: 0.34,
     };
   }
 
   // =========================================================================
-  // 1B: 3.552s – 7.006s — PIN 1: 6 BIG WORDS streaming from Mosaic Silhouette!
+  // 1B: 3.552s – 7.006s — PIN 1: Organic Scattered Words (Safe Margins, ZERO dots!)
+  //                       + Track-Reactive Wave/EQ & Halftone Stars!
   // =========================================================================
   function draw1B(ctx, t) {
+    const aud = getAudio(t);
     const uAll = invLerp(B2, B4, t);
     const uIn = invLerp(B2, B2 + 0.42, t);
-    const inScale = lerp(0.84, 1.0, expoOut(uIn));
+    const inScale = lerp(0.86, 1.0, expoOut(uIn));
     const inAlpha = lerp(0.25, 1.0, expoOut(uIn));
     const inPix = 1 + 36 * pow2In(1 - uIn);
 
@@ -228,11 +289,12 @@
     const exitFade = 1 - smoothstep(invLerp(B4 - 0.34, B4, t));
     const exitPix = 1 + 38 * pow2In(uExit);
 
+    const fl = camFloat(t, 0.95);
     const cam = {
-      x: lerp(-12, 14, aeBellSoft(uAll)),
-      y: lerp(6, -10, aeBellSoft(uAll)),
-      zoom: logLerp(0.98, 1.08, aeBellSoft(uAll)) * inScale,
-      roll: lerp(0.007, -0.006, aeBellSoft(uAll)),
+      x: lerp(-22, 26, aeBellSoft(uAll)) + fl.dx,
+      y: lerp(14, -16, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(0.97, 1.04, aeBellSoft(uAll)) * fl.dZoom * inScale,
+      roll: lerp(0.010, -0.009, aeBellSoft(uAll)) + fl.dRoll,
     };
 
     ctx.fillStyle = "#000000";
@@ -242,20 +304,28 @@
     ctx.globalAlpha = inAlpha * exitFade;
     ctx.translate(exitX, 0);
 
-    // Wide ultra-soft subtle ambient wash (zero hard ball!)
+    // Wide ultra-soft subtle ambient wash reactive to track
     ctx.save();
-    const rg = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 1100);
-    rg.addColorStop(0, "rgba(16, 72, 216, 0.14)");
-    rg.addColorStop(0.6, "rgba(16, 40, 120, 0.05)");
+    const rg = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 1140);
+    rg.addColorStop(0, `rgba(16, 72, 216, ${0.14 + aud.bass * 0.14})`);
+    rg.addColorStop(0.55, `rgba(145, 22, 95, ${0.05 + aud.mid * 0.08})`);
     rg.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
+    // Subtle Pinterest halftone 3D sparkles in far corners (NO wave line, NO bottom equalizer in 1B!)
+    drawHalftoneStar3D(ctx, 130, 165, 62, t, {
+      seed: 2.3, alpha: 0.65, dotStep: 4, audioBoost: aud.mid,
+    });
+    drawHalftoneStar3D(ctx, W - 135, H - 175, 68, t, {
+      seed: 6.1, alpha: 0.65, dotStep: 4, audioBoost: aud.bass,
+    });
+
     const cellW = W / SIL_COLS;
     const cellH = H / SIL_ROWS;
     const step12 = Math.floor(t * 12);
-    const waveSpeed = 0.34;
+    const waveSpeed = 0.34 + aud.rms * 0.10;
     const revealRad = lerp(0.15, 2.2, expoOut(invLerp(B2, B2 + 0.85, t)));
 
     ctx.save();
@@ -275,12 +345,12 @@
         ctx.fillRect(px - cellW * 0.43, py - cellH * 0.43, cellW * 0.86, cellH * 0.86);
       } else if (p.d < revealRad) {
         const band = ((p.d - (t - B2) * waveSpeed) % 0.135 + 0.135) % 0.135;
-        if (band < 0.046) {
+        if (band < (0.044 + aud.bass * 0.016)) {
           const fadeDist = clamp01(1.0 - p.d / 1.55);
           const accent = hash1(p.seed + Math.floor(t * 6) * 7.1);
           if (accent > 0.94)      ctx.fillStyle = `rgba(245, 208, 0, ${0.95 * fadeDist})`;
-          else if (accent > 0.89) ctx.fillStyle = `rgba(230, 32, 32, ${0.95 * fadeDist})`;
-          else                    ctx.fillStyle = `rgba(225, 244, 255, ${0.86 * fadeDist})`;
+          else if (accent > 0.89) ctx.fillStyle = `rgba(255, 78, 140, ${0.95 * fadeDist})`;
+          else                    ctx.fillStyle = `rgba(225, 244, 255, ${(0.72 + 0.24 * aud.rms) * fadeDist})`;
           ctx.fillText(p.glyph, px, py);
         }
       }
@@ -300,43 +370,46 @@
     })());
     const pxTinyCtx = pxTinyCanvas.getContext("2d");
 
-    // 6 BIG WORDS streaming out of BOTH sides of the mosaic silhouette! (User photo 1 feedback!)
+    // 6 WORDS organically scattered inside SAFE margins (never touching edges, non-uniform order, ZERO dots!)
     const words = [
-      { text: "ТВОРЧЕСТВО",  x: -830, y: -225, align: "left",  dir: -1, t0: B2 + 0.25, accent: "#F5D000" },
-      { text: "ВОЗМОЖНОСТИ", x: 830,  y: -225, align: "right", dir:  1, t0: B2 + 0.55, accent: "#E62020" },
-      { text: "ТЕХНОЛОГИИ",  x: -830, y: -15,  align: "left",  dir: -1, t0: B2 + 0.90, accent: "#1048D8" },
-      { text: "ПРОЕКТЫ",     x: 830,  y: -15,  align: "right", dir:  1, t0: B2 + 1.25, accent: "#169C48" },
-      { text: "ИДЕИ",        x: -830, y: 195,  align: "left",  dir: -1, t0: B2 + 1.60, accent: "#5CE1E6" },
-      { text: "ПОБЕДЫ",      x: 830,  y: 195,  align: "right", dir:  1, t0: B2 + 1.95, accent: "#F5D000" },
+      { text: "ТВОРЧЕСТВО",  x: -690, y: -260, align: "left",  dir: -1, size: 50, t0: B2 + 0.18, dur: 0.62, accent: "#F5D000", arcY: -36 },
+      { text: "ПРОЕКТЫ",     x:  620, y:   42, align: "right", dir:  1, size: 54, t0: B2 + 0.44, dur: 0.56, accent: "#169C48", arcY:  28 },
+      { text: "ИДЕИ",        x: -545, y:  230, align: "left",  dir: -1, size: 58, t0: B2 + 0.78, dur: 0.52, accent: "#5CE1E6", arcY:  42 },
+      { text: "ВОЗМОЖНОСТИ", x:  725, y: -215, align: "right", dir:  1, size: 46, t0: B2 + 1.06, dur: 0.66, accent: "#FF4E8C", arcY: -26 },
+      { text: "ТЕХНОЛОГИИ",  x: -725, y:  -22, align: "left",  dir: -1, size: 48, t0: B2 + 1.48, dur: 0.60, accent: "#5CE1E6", arcY: -18 },
+      { text: "ПОБЕДЫ",      x:  690, y:  255, align: "right", dir:  1, size: 56, t0: B2 + 1.78, dur: 0.54, accent: "#F5D000", arcY:  34 },
     ];
     ctx.save();
-    applyLayer3D(ctx, cam, 0, 0, 34);
+    applyLayer3D(ctx, cam, 0, 0, 20);
     for (let wi = 0; wi < words.length; wi++) {
       const w = words[wi];
       if (t < w.t0) continue;
       const dtW = t - w.t0;
-      const uFly = clamp01(dtW / 0.58);
+      const uFly = clamp01(dtW / w.dur);
       const flyEase = expoOut(uFly);
-      const uRes = clamp01(dtW / 0.72);
+      const uRes = clamp01(dtW / (w.dur + 0.14));
       const resEase = smoothstep(uRes);
 
-      ctx.font = '800 56px "Golos Text", "Bahnschrift", sans-serif';
+      const fontStr = `800 ${w.size}px "Golos Text", "Bahnschrift", sans-serif`;
+      ctx.font = fontStr;
       const tw = ctx.measureText(w.text).width;
 
       const finalLeftX = w.align === "left" ? w.x : (w.x - tw);
-      const startLeftX = w.dir < 0 ? (-tw * 0.65 - 25) : (-tw * 0.35 + 25);
+      const startLeftX = w.dir < 0 ? (-tw * 0.55 - 20) : (-tw * 0.45 + 20);
       const curLeftX = lerp(startLeftX, finalLeftX, flyEase);
+      // Slight organic curved arc during flight + subtle audio float
+      const curY = w.y + Math.sin(uFly * Math.PI) * w.arcY + Math.sin(t * 2.2 + wi * 1.9) * 3.5;
 
       // Chromatic pixel stream connecting silhouette body to emerging word
-      if (dtW < 0.90) {
-        const trailFade = 1 - smoothstep(invLerp(0.36, 0.90, dtW));
-        for (let k = 0; k < 18; k++) {
-          const kf = k / 18;
-          const tx = lerp(w.dir * 82, curLeftX + tw * 0.5, kf) + (hash1(k * 31 + wi * 7 + step12) - 0.5) * 28;
-          const ty = w.y + (hash1(k * 53 + wi * 13 + step12) - 0.5) * 44 * (1 - resEase * 0.55);
-          const sz = lerp(16, 6, kf) * (1 - resEase * 0.30);
+      if (dtW < 0.88) {
+        const trailFade = 1 - smoothstep(invLerp(0.34, 0.88, dtW));
+        for (let k = 0; k < 16; k++) {
+          const kf = k / 16;
+          const tx = lerp(w.dir * 78, curLeftX + tw * 0.5, kf) + (hash1(k * 31 + wi * 7 + step12) - 0.5) * 26;
+          const ty = curY + (hash1(k * 53 + wi * 13 + step12) - 0.5) * 40 * (1 - resEase * 0.55);
+          const sz = lerp(15, 5, kf) * (1 - resEase * 0.30);
           ctx.fillStyle = MONDRIAN[Math.floor(hash1(k * 19 + step12 * 5 + wi) * 5)];
-          ctx.globalAlpha = trailFade * (0.88 - kf * 0.42);
+          ctx.globalAlpha = trailFade * (0.85 - kf * 0.42);
           ctx.fillRect(tx - sz / 2, ty - sz / 2, sz, sz);
         }
         ctx.globalAlpha = 1;
@@ -344,8 +417,8 @@
 
       const backA = smoothstep(invLerp(0.35, 0.80, uRes));
       if (backA > 0.01) {
-        ctx.fillStyle = `rgba(0,0,0,${0.78 * backA})`;
-        roundRectPath(ctx, curLeftX - 18, w.y - 38, tw + 36, 76, 8);
+        ctx.fillStyle = `rgba(0,0,0,${0.76 * backA})`;
+        roundRectPath(ctx, curLeftX - 18, curY - 36, tw + 36, 72, 8);
         ctx.fill();
       }
 
@@ -357,7 +430,7 @@
         const sh = Math.max(4, Math.round(ch / blockSz));
 
         pxWordCtx.clearRect(0, 0, cw, ch);
-        pxWordCtx.font = '800 56px "Golos Text", "Bahnschrift", sans-serif';
+        pxWordCtx.font = fontStr;
         pxWordCtx.textAlign = "left";
         pxWordCtx.textBaseline = "middle";
         pxWordCtx.fillStyle = uRes < 0.42 ? w.accent : "#FFFFFF";
@@ -369,25 +442,23 @@
 
         ctx.save();
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(pxTinyCanvas, 0, 0, sw, sh, curLeftX - 20, w.y - ch / 2, cw, ch);
-        const nSp = Math.round(14 * (1 - uRes));
+        ctx.drawImage(pxTinyCanvas, 0, 0, sw, sh, curLeftX - 20, curY - ch / 2, cw, ch);
+        const nSp = Math.round(12 * (1 - uRes));
         for (let s = 0; s < nSp; s++) {
           const sx = curLeftX + hash1(s * 41 + step12 * 3 + wi) * tw;
-          const sy = w.y + (hash1(s * 71 + step12 * 9 + wi) - 0.5) * 44;
+          const sy = curY + (hash1(s * 71 + step12 * 9 + wi) - 0.5) * 40;
           ctx.fillStyle = MONDRIAN[Math.floor(hash1(s * 17 + step12) * 5)];
-          ctx.fillRect(sx, sy, Math.max(6, blockSz * 0.92), Math.max(6, blockSz * 0.92));
+          ctx.fillRect(sx, sy, Math.max(6, blockSz * 0.90), Math.max(6, blockSz * 0.90));
         }
         ctx.restore();
       } else {
+        // Pure crisp typography — ZERO dots/squares before or after the word!
         ctx.save();
-        ctx.font = '800 56px "Golos Text", "Bahnschrift", sans-serif';
+        ctx.font = fontStr;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        const sqX = w.align === "left" ? curLeftX - 34 : curLeftX + tw + 20;
-        ctx.fillStyle = w.accent;
-        ctx.fillRect(sqX, w.y - 7, 14, 14);
         ctx.fillStyle = "#FFFFFF";
-        ctx.fillText(w.text, curLeftX, w.y);
+        ctx.fillText(w.text, curLeftX, curY);
         ctx.restore();
       }
     }
@@ -406,9 +477,10 @@
   }
 
   // =========================================================================
-  // 1C: 7.006s – 10.459s — Silky Pixel Transition -> 2.5D Real SHKI Kids & Spaces
+  // 1C: 7.006s – 10.459s — 2.5D Real SHKI Kids & Spaces + Live Track EQ & Stars
   // =========================================================================
   function draw1C(ctx, t) {
+    const aud = getAudio(t);
     const uAll = invLerp(B4, B6, t);
     const uIn = invLerp(B4, B4 + 0.40, t);
     const inX = 220 * (1 - pow4Out(uIn));
@@ -420,11 +492,12 @@
     const exitAlpha = 1 - 0.78 * smoothstep(uExit);
     const exitPix = 1 + 36 * pow2In(uExit);
 
+    const fl = camFloat(t, 1.15);
     const cam = {
-      x: lerp(-52, 56, aeBellSoft(uAll)),
-      y: lerp(-8, 8, aeBellSoft(uAll)),
-      zoom: logLerp(0.97, 1.07, aeBellSoft(uAll)) * exitScale,
-      roll: lerp(-0.008, 0.006, aeBellSoft(uAll)),
+      x: lerp(-72, 76, aeBellSoft(uAll)) + fl.dx,
+      y: lerp(-18, 22, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(0.97, 1.07, aeBellSoft(uAll)) * fl.dZoom * exitScale,
+      roll: lerp(-0.014, 0.012, aeBellSoft(uAll)) + fl.dRoll,
     };
 
     ctx.fillStyle = "#08080A";
@@ -433,6 +506,44 @@
     ctx.save();
     ctx.globalAlpha = inAlpha * exitAlpha;
     ctx.translate(inX, 0);
+
+    // Dark pixelated Bayer texture + glowing Pink/Magenta & Cobalt Pixelized Zones behind 2.5D cards (ZERO equalizer!)
+    const bg1C = cache.dithers["shki_hall_vr"];
+    if (bg1C) {
+      ctx.save();
+      applyLayer3D(ctx, { x: cam.x * 0.4, y: cam.y * 0.4, zoom: 1.0, roll: cam.roll * 0.4 }, 0, 0, -300);
+      ctx.globalAlpha = 0.20;
+      ctx.filter = "grayscale(90%) contrast(120%) brightness(80%)";
+      drawCover(ctx, bg1C, -1240, -720, 2480, 1440, 1.05, 0, 0);
+      ctx.filter = "none";
+      const vg1c = ctx.createRadialGradient(0, 0, 180, 0, 0, 1220);
+      vg1c.addColorStop(0, "rgba(6,6,8,0.45)");
+      vg1c.addColorStop(0.65, "rgba(6,6,8,0.72)");
+      vg1c.addColorStop(1, "rgba(6,6,8,0.96)");
+      ctx.fillStyle = vg1c;
+      ctx.fillRect(-1240, -720, 2480, 1440);
+      ctx.restore();
+    }
+
+    drawPixelAuraZones(ctx, cam, t, {
+      alpha: 0.82,
+      cell: 18,
+      worldZ: -190,
+      zones: [
+        { x: -660, y: -240, r: 460, col: [242, 52, 145], spd: 0.45, ph: 0.6 },
+        { x:  660, y: -210, r: 440, col: [40, 125, 255], spd: 0.38, ph: 2.4 },
+        { x: -580, y:  270, r: 420, col: [72, 222, 238], spd: 0.42, ph: 4.1 },
+        { x:  620, y:  260, r: 450, col: [220, 38, 132], spd: 0.35, ph: 5.5 },
+      ],
+    });
+
+    // Halftone 3D tumbling stars flanking the 2.5D card stage
+    drawHalftoneStar3D(ctx, 170, 185, 92, t, {
+      seed: 3.1, alpha: 0.82, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 165, 200, 82, t, {
+      seed: 7.4, alpha: 0.78, dotStep: 5, audioBoost: aud.mid,
+    });
 
     // Real action photos of SHKI kids creating (ZERO empty studios, ZERO slashes!)
     const cards = [
@@ -471,8 +582,8 @@
       ctx.fillRect(-c.w / 2, c.h * 0.15, c.w, c.h * 0.35);
       ctx.restore();
 
-      ctx.strokeStyle = "rgba(255,255,255,0.24)";
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = `rgba(255,255,255,${0.24 + aud.rms * 0.18})`;
+      ctx.lineWidth = 1.4;
       roundRectPath(ctx, -c.w / 2, -c.h / 2, c.w, c.h, 12);
       ctx.stroke();
 
@@ -561,10 +672,11 @@
   }
 
   // =========================================================================
-  // 1D: 10.459s – 13.912s — Clean Giant "ИТОГИ ГОДА 2026" + Immediate Readable Summary!
-  //   (User photo 2 feedback: NO tiny late-popping pills! Everything readable right away!)
+  // 1D: 10.459s – 13.912s — Clean Giant "ИТОГИ ГОДА 2026" (NO stats pill!)
+  //                         + Audio-reactive radial equalizer & halftone stars!
   // =========================================================================
   function draw1D(ctx, t) {
+    const aud = getAudio(t);
     const uAll = invLerp(B6, B8, t);
     const uIn = invLerp(B6, B6 + 0.44, t);
     const inScale = lerp(1.18, 1.0, expoOut(uIn));
@@ -576,11 +688,12 @@
     const exitAlpha = 1 - 0.78 * smoothstep(uExit);
     const exitPix = 1 + 38 * pow2In(uExit);
 
+    const fl = camFloat(t, 1.05);
     const cam = {
-      x: lerp(10, -8, aeBellSoft(uAll)),
-      y: lerp(-6, 8, aeBellSoft(uAll)),
-      zoom: logLerp(0.96, 1.05, aeBellSoft(uAll)) * inScale * exitScale,
-      roll: lerp(0.006, -0.006, aeBellSoft(uAll)),
+      x: lerp(26, -24, aeBellSoft(uAll)) + fl.dx,
+      y: lerp(-14, 18, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(0.96, 1.05, aeBellSoft(uAll)) * fl.dZoom * inScale * exitScale,
+      roll: lerp(0.012, -0.012, aeBellSoft(uAll)) + fl.dRoll,
     };
 
     ctx.fillStyle = "#070708";
@@ -589,9 +702,9 @@
     ctx.save();
     ctx.globalAlpha = inAlpha * exitAlpha;
 
-    // Bayer-dithered action-photo contact sheet preview wall (foreshadows Act 2 Loupe!)
+    // Bayer-dithered action-photo contact sheet preview wall (replaced studio_photo2 -> studio_photo!)
     const step10D = Math.floor(t * 10);
-    const previewKeys = ["studio_photo2", "studio_anim", "studio_design2", "studio_vr", "studio_sound", "studio_music"];
+    const previewKeys = ["event_open_doors", "studio_anim", "studio_design2", "studio_vr", "studio_sound", "studio_music"];
     ctx.save();
     applyLayer3D(ctx, cam, 0, 0, -280);
     for (let r = -1; r <= 1; r++) {
@@ -613,7 +726,7 @@
         ctx.stroke();
       }
     }
-    const vgD = ctx.createRadialGradient(0, -20, 220, 0, -20, 1180);
+    const vgD = ctx.createRadialGradient(0, 0, 220, 0, 0, 1180);
     vgD.addColorStop(0, "rgba(7,7,8,0.68)");
     vgD.addColorStop(0.55, "rgba(7,7,8,0.56)");
     vgD.addColorStop(1, "rgba(7,7,8,0.92)");
@@ -630,29 +743,42 @@
         ctx.fillStyle = cols[Math.floor(hash1(h * 73.1) * cols.length)];
         ctx.globalAlpha = h > 0.84 ? 0.65 : 0.28;
         const sz = h > 0.86 ? 14 : 8;
-        ctx.fillRect(Math.cos(a) * rad - sz / 2, Math.sin(a) * rad - 20 - sz / 2, sz, sz);
+        ctx.fillRect(Math.cos(a) * rad - sz / 2, Math.sin(a) * rad - sz / 2, sz, sz);
       }
     }
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    // Soft wide prismatic lens wash (zero hard glowing ball!)
+    // Soft wide prismatic lens wash
     ctx.save();
-    applyLayer3D(ctx, cam, 0, -20, -180);
+    applyLayer3D(ctx, cam, 0, 0, -180);
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = 0.42;
+    ctx.globalAlpha = 0.36 + aud.bass * 0.14;
     ctx.drawImage(cache.prismWarm, -560, -490, 1120, 980);
-    ctx.globalAlpha = 0.38;
+    ctx.globalAlpha = 0.34 + aud.mid * 0.14;
     ctx.drawImage(cache.prismCool, -580, -420, 1160, 940);
     ctx.restore();
 
+    // Organic Pink/Magenta & Cyan Pixelized Zones + Halftone 3D Stars (ZERO equalizer!)
+    drawPixelAuraZones(ctx, cam, t, {
+      alpha: 0.74,
+      cell: 18,
+      worldZ: -160,
+    });
+    drawHalftoneStar3D(ctx, 320, 310, 94, t, {
+      seed: 5.2, alpha: 0.84, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 320, H - 300, 98, t, {
+      seed: 8.6, alpha: 0.84, dotStep: 5, audioBoost: aud.mid,
+    });
+
     // Crisp optical aperture rings
     ctx.save();
-    applyLayer3D(ctx, cam, 0, -30, -40);
+    applyLayer3D(ctx, cam, 0, 0, -40);
     const rot = (t - B6) * 0.24;
     const rings = [
-      { r: 305, dash: [10, 10], alpha: 0.32, dir: 1 },
-      { r: 395, dash: [3, 14],  alpha: 0.38, dir: -1 },
+      { r: 305 * (1 + aud.bass * 0.04), dash: [10, 10], alpha: 0.36, dir: 1 },
+      { r: 405 * (1 + aud.mid * 0.03),  dash: [3, 14],  alpha: 0.42, dir: -1 },
     ];
     for (const rg of rings) {
       ctx.save();
@@ -668,36 +794,18 @@
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Hero "ИТОГИ ГОДА / 2026" + ONE BIG IMMEDIATELY-READABLE SUMMARY BAR (visible full 3.4s!)
+    // CLEAN Monumental "ИТОГИ ГОДА / 2026" — ZERO stats pill block below!
     ctx.save();
-    applyLayer3D(ctx, cam, 0, -52, 35);
+    applyLayer3D(ctx, cam, 0, 0, 35);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = 'italic 400 66px "Times New Roman", "Georgia", serif';
-    ctx.fillStyle = "rgba(242,239,233,0.95)";
-    ctx.fillText("ИТОГИ ГОДА", 0, -108);
+    ctx.font = 'italic 400 72px "Times New Roman", "Georgia", serif';
+    ctx.fillStyle = "rgba(242,239,233,0.96)";
+    ctx.fillText("ИТОГИ ГОДА", 0, -104);
 
-    ctx.font = '800 240px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = '800 264px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText("2026", 0, 52);
-
-    // Big bold summary line visible IMMEDIATELY on entry (ZERO tiny slow capsules, ZERO dots!)
-    const uSum = clamp01((t - (B6 + 0.12)) / 0.32);
-    if (uSum > 0) {
-      const sy = 260 + 28 * (1 - pow4Out(uSum));
-      ctx.globalAlpha = smoothstep(uSum);
-      ctx.fillStyle = "rgba(8,8,12,0.82)";
-      roundRectPath(ctx, -640, sy - 42, 1280, 84, 12);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 1.4;
-      roundRectPath(ctx, -640, sy - 42, 1280, 84, 12);
-      ctx.stroke();
-
-      ctx.font = '800 36px "Golos Text", sans-serif';
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillText("6 СТУДИЙ, 1 221 280 ₽ ГРАНТОВ, 15+ ПОБЕД", 0, sy + 2);
-    }
+    ctx.fillText("2026", 0, 62);
     ctx.restore();
 
     drawDust3D(ctx, cam, t, "255,250,240", 0.75);

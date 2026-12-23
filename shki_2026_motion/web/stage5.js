@@ -19,7 +19,8 @@
     clamp, clamp01, lerp, invLerp, logLerp,
     aeBellFast, aeBellSoft, smoothstep,
     pow2In, pow3Out, pow4In, pow4Out, expoOut,
-    applyLayer3D, project3D, resetShadow, roundRectPath, drawCover, hash1, cache
+    applyLayer3D, camFloat, project3D, resetShadow, roundRectPath, drawCover, hash1,
+    getAudio, drawHalftoneStar3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.ACT5A;       // 48.4445s (Bar 28 — КОЛЛАБОРАЦИИ!)
@@ -30,8 +31,9 @@
   // 5A: 48.444s – 58.804s (10.36s) — PIN 5: BIG CLOSE-UP LEFT-TO-RIGHT КОЛЛАБОРАЦИИ!
   // =========================================================================
   // Much larger, wider-spaced plates so camera frames each one HUGE & CLOSE UP as it glides L -> R!
+  // Replaced empty hall shki_hall_vr -> live packed SHKI amphitheater event_open_doors!
   const SCAN_PLATES = [
-    { key: "shki_hall_vr",     x: -950, y: -55, z: 20,  w: 940, h: 590, city: "ШКИ СТРОИТЕЛЬ",          sub: "Точка притяжения округа" },
+    { key: "event_open_doors", x: -950, y: -55, z: 20,  w: 940, h: 590, city: "ШКИ СТРОИТЕЛЬ",          sub: "Точка притяжения округа" },
     { key: "event_vgik_talk",  x: 50,   y: -65, z: 45,  w: 960, h: 600, city: "ВГИК И СИРИУС",          sub: "Мастера ВГИК и Алгоритм Успеха" },
     { key: "event_alekseevka", x: 1050, y: -45, z: 25,  w: 940, h: 590, city: "МОСКВА И ЕКАТЕРИНБУРГ",  sub: "Детский форум и съезд 95 школ РФ" },
     { key: "studio_vr",        x: 2050, y: -55, z: 40,  w: 960, h: 600, city: "КОНКУРС «RE:ГИОН»",      sub: "Свой всероссийский конкурс ШКИ" },
@@ -75,6 +77,7 @@
   }
 
   function draw5A(ctx, t) {
+    const aud = getAudio(t);
     const lt = t - T0;
     const dur = T_MID - T0; // 10.3597s!
     const uAll = clamp01(lt / dur);
@@ -89,20 +92,59 @@
     const exitFade = 1 - smoothstep(invLerp(T_MID - 0.36, T_MID, t));
     const exitPix = 1 + 38 * pow2In(uExit);
 
-    // Smooth, unhurried, CLOSE-UP left-to-right 3D dolly across ALL 4 huge plates (-950 -> +2050)!
+    // Smooth, unhurried, CLOSE-UP left-to-right 3D dolly + floating 3D camera drift!
+    const fl = camFloat(t, 0.90);
     const cam = {
-      x: lerp(-950, 2050, aeBellSoft(uAll)),
-      y: lerp(-20, -30, aeBellSoft(uAll)) + Math.sin(lt * 0.9) * 8,
-      zoom: logLerp(1.14, 1.22, Math.sin(uAll * Math.PI) * 0.5 + 0.5),
-      roll: Math.sin(lt * 0.7) * 0.008,
+      x: lerp(-950, 2050, aeBellSoft(uAll)) + fl.dx * 0.75,
+      y: lerp(-20, -30, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(1.14, 1.22, Math.sin(uAll * Math.PI) * 0.5 + 0.5) * fl.dZoom,
+      roll: fl.dRoll,
     };
 
-    ctx.fillStyle = "#000000";
+    ctx.fillStyle = "#040406";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
     ctx.globalAlpha = inAlpha * exitFade;
     ctx.translate(inX + exitX, 0);
+
+    // 0. Dark Monochrome Bayer Texture + Glowing Pink/Magenta & Cobalt Pixelized Aura Zones!
+    const bg5A = cache.dithers["shki_hall_vr"];
+    if (bg5A) {
+      ctx.save();
+      applyLayer3D(ctx, { x: fl.dx * 0.5, y: fl.dy * 0.5, zoom: 1.0, roll: fl.dRoll * 0.4 }, 0, 0, -320);
+      ctx.globalAlpha = 0.18;
+      ctx.filter = "grayscale(90%) contrast(120%) brightness(78%)";
+      drawCover(ctx, bg5A, -1240, -720, 2480, 1440, 1.05, 0, 0);
+      ctx.filter = "none";
+      const vg5 = ctx.createRadialGradient(0, 0, 160, 0, 0, 1220);
+      vg5.addColorStop(0, "rgba(4,4,6,0.48)");
+      vg5.addColorStop(0.60, "rgba(4,4,6,0.72)");
+      vg5.addColorStop(1, "rgba(4,4,6,0.96)");
+      ctx.fillStyle = vg5;
+      ctx.fillRect(-1240, -720, 2480, 1440);
+      ctx.restore();
+    }
+
+    drawPixelAuraZones(ctx, { x: fl.dx, y: fl.dy, zoom: fl.dZoom, roll: fl.dRoll }, t, {
+      alpha: 0.78,
+      cell: 18,
+      worldZ: -180,
+      zones: [
+        { x: -640, y: -260, r: 440, col: [238, 48, 138], spd: 0.42, ph: 0.5 },
+        { x:  650, y:  240, r: 460, col: [36, 118, 255], spd: 0.36, ph: 2.3 },
+        { x:  580, y: -270, r: 380, col: [215, 36, 125], spd: 0.46, ph: 4.1 },
+        { x: -580, y:  250, r: 390, col: [72, 215, 232], spd: 0.38, ph: 5.4 },
+      ],
+    });
+
+    // Tumbling 3D halftone sparkles in deep background flanks
+    drawHalftoneStar3D(ctx, 145, 165, 76, t, {
+      seed: 3.3, alpha: 0.80, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 150, 175, 68, t, {
+      seed: 7.9, alpha: 0.76, dotStep: 5, audioBoost: aud.mid,
+    });
 
     // 1. Huge Close-Up 3D Gaussian-Splat Plates
     for (let i = 0; i < SCAN_PLATES.length; i++) {
@@ -283,6 +325,7 @@
   }
 
   function draw5B(ctx, t) {
+    const aud = getAudio(t);
     const lt = t - T_MID;
     const dur = T1 - T_MID; // 10.3597s!
     const uAll = clamp01(lt / dur);
@@ -358,21 +401,61 @@
     ];
     const accentNow = `rgb(${Math.round(rgbNow[0])},${Math.round(rgbNow[1])},${Math.round(rgbNow[2])})`;
 
-    ctx.fillStyle = "#070708";
+    ctx.fillStyle = "#060608";
     ctx.fillRect(0, 0, W, H);
+
+    const fl = camFloat(t, 0.58);
+    const cam5B = { x: fl.dx * 0.6, y: fl.dy * 0.6, zoom: fl.dZoom, roll: fl.dRoll * 0.55 };
 
     ctx.save();
     ctx.globalAlpha = inAlpha * exitFade;
     ctx.translate(inX + exitX, 0);
 
-    // ULTRA-SOFT WIDE CONTINUOUS AMBIENT WASH (radius 1450px — ZERO hard jumping ball!)
-    const washX = lerp(cardBaseX(0), cardBaseX(5), focusFloat / 5);
-    const hg = ctx.createRadialGradient(washX, 420, 140, washX, 420, 1450);
-    hg.addColorStop(0.0, `rgba(${Math.round(rgbNow[0])},${Math.round(rgbNow[1])},${Math.round(rgbNow[2])},0.16)`);
-    hg.addColorStop(0.55, `rgba(${Math.round(rgbNow[0])},${Math.round(rgbNow[1])},${Math.round(rgbNow[2])},0.05)`);
-    hg.addColorStop(1.0, "rgba(7,7,8,0)");
-    ctx.fillStyle = hg;
-    ctx.fillRect(0, 0, W, H);
+    // Subtle Dark Monochrome Bayer School Texture behind mentor fan
+    const bg5B = cache.dithers["shki_hall_vr"];
+    if (bg5B) {
+      ctx.save();
+      applyLayer3D(ctx, { x: cam5B.x * 0.5, y: cam5B.y * 0.5, zoom: 1.0, roll: cam5B.roll * 0.5 }, 0, 0, -300);
+      ctx.globalAlpha = 0.16;
+      ctx.filter = "grayscale(90%) contrast(120%) brightness(78%)";
+      drawCover(ctx, bg5B, -1240, -720, 2480, 1440, 1.04, 0, 0);
+      ctx.filter = "none";
+      const vg5b = ctx.createRadialGradient(0, 0, 180, 0, 0, 1220);
+      vg5b.addColorStop(0, "rgba(6,6,8,0.44)");
+      vg5b.addColorStop(0.62, "rgba(6,6,8,0.72)");
+      vg5b.addColorStop(1, "rgba(6,6,8,0.96)");
+      ctx.fillStyle = vg5b;
+      ctx.fillRect(-1240, -720, 2480, 1440);
+      ctx.restore();
+    }
+
+    // Smooth Bayer-Pixelated Aura Zones tinted with active mentor accent + pink/cyan!
+    drawPixelAuraZones(ctx, cam5B, t, {
+      alpha: 0.72,
+      cell: 18,
+      worldZ: -180,
+      zones: [
+        { x: -640, y: -250, r: 440, col: [Math.round(rgbNow[0]), Math.round(rgbNow[1]), Math.round(rgbNow[2])], spd: 0.40, ph: 0.4 },
+        { x:  660, y:  250, r: 460, col: [238, 48, 138], spd: 0.36, ph: 2.2 },
+        { x:  600, y: -270, r: 390, col: [Math.round(rgbNow[0]), Math.round(rgbNow[1]), Math.round(rgbNow[2])], spd: 0.44, ph: 4.0 },
+        { x: -600, y:  270, r: 380, col: [72, 215, 232], spd: 0.38, ph: 5.3 },
+      ],
+    });
+
+    // Subtle tumbling halftone 3D stars in upper/lower flanks
+    drawHalftoneStar3D(ctx, 135, 148, 66, t, {
+      seed: 4.1, alpha: 0.78, dotStep: 4, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 140, H - 155, 72, t, {
+      seed: 9.2, alpha: 0.78, dotStep: 4, audioBoost: aud.mid,
+    });
+
+    // Gentle floating 3D drift applied to mentor fan + cursor so nothing sits stiffly static!
+    ctx.save();
+    ctx.translate(W / 2 + fl.dx * 0.38, H / 2 + fl.dy * 0.38);
+    ctx.rotate(fl.dRoll * 0.35);
+    ctx.scale(fl.dZoom, fl.dZoom);
+    ctx.translate(-W / 2, -H / 2);
 
     // Compute CONTINUOUS smooth hover weight per card (eliminates abrupt card snapping 100%!)
     const weights = TEAM.map((_, i) => Math.exp(-Math.pow(focusFloat - i, 2) / 0.22) * enterStrength);
@@ -457,6 +540,7 @@
 
     // Oversized Cursor gliding smoothly on top
     drawOversizedCursor(ctx, curX, curY, curScale, clickRipple, accentNow);
+    ctx.restore(); // close floating 3D camera transform
 
     ctx.restore();
 

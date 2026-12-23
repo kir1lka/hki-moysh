@@ -15,7 +15,8 @@
     clamp, clamp01, lerp, invLerp, logLerp,
     aeBellSoft, smoothstep,
     pow2In, pow3In, pow4Out, expoOut,
-    applyLayer3D, resetShadow, roundRectPath, drawCover, drawDust3D, hash1, cache
+    applyLayer3D, camFloat, resetShadow, roundRectPath, drawCover, drawDust3D, hash1,
+    getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.ACT6;        // 69.1639s (Bar 40)
@@ -28,7 +29,7 @@
   const BEATS_6A = [
     { style: "cobalt", text: "ИЗ «Я ТАК НЕ УМЕЮ»",    sub: "Первый шаг в мир креатива",       key: "studio_anim" },
     { style: "photo",  text: "В «ВАУ, Я ЭТО СДЕЛАЛ!»", sub: "Реальные проекты и победы",       key: "awards_diploma1" },
-    { style: "photo",  text: "НОВЫЙ УРОВЕНЬ",          sub: "6 студий и одна сильная команда", key: "event_chabrets" },
+    { style: "photo",  text: "НОВЫЙ УРОВЕНЬ",          sub: "6 студий и одна сильная команда", key: "event_open_vr" },
     { style: "cobalt", text: "ДАЛЬШЕ БУДЕТ ГРОМЧЕ!",   sub: "ШКИ Строитель 2026",              key: "studio_vr" },
   ];
 
@@ -40,9 +41,11 @@
   const duo6Ctx = duo6.getContext("2d", { alpha: false });
 
   // =========================================================================
-  // 6A: 69.164s – 76.070s — 4 Full-Bar Readable Finale Beats + Pixel Transitions!
+  // 6A: 69.164s – 76.070s — 4 Full-Bar Readable Finale Beats (v6 style:
+  //     floating 3D camera + Bayer-pixelated pink/cyan aura zones + halftone stars!)
   // =========================================================================
   function draw6A(ctx, t) {
+    const aud = getAudio(t);
     const lt = t - T0;
     const kick = beatPulse(t, 160, 0.16);
     const idx = clamp(Math.floor(lt / BAR), 0, 3);
@@ -57,12 +60,13 @@
     const cutOutPix = 1 + 32 * pow2In(clamp01((localT - (BAR - 0.24)) / 0.24));
 
     const punchScale = lerp(1.08, 1.0, expoOut(clamp01(localT / 0.26))) * (1 + kick * 0.012);
+    const fl = camFloat(t, 0.90);
+    const cam = { x: fl.dx, y: fl.dy, zoom: fl.dZoom, roll: fl.dRoll };
 
     ctx.save();
     if (ch.style === "cobalt") {
       ctx.fillStyle = "#0047FF";
       ctx.fillRect(0, 0, W, H);
-      // Blue-tinted real SHKI photo behind white op-art glyphs!
       const bgImg = cache.images[ch.key];
       if (bgImg) {
         duo6Ctx.fillStyle = "#002A99";
@@ -79,58 +83,87 @@
         duo6Ctx.fillRect(0, 0, 960, 540);
         duo6Ctx.restore();
         ctx.save();
-        ctx.globalAlpha = 0.60;
-        ctx.drawImage(duo6, 0, 0, W, H);
+        applyLayer3D(ctx, { x: cam.x * 0.5, y: cam.y * 0.5, zoom: 1.06, roll: cam.roll * 0.45 }, 0, 0, -200);
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(duo6, -1120, -640, 2240, 1280);
         ctx.restore();
       }
-      const cols = 28, rows = 16;
-      const cw = W / cols, chH = H / rows;
+
+      // Glowing pink/cyan Bayer-pixelated aura zones at cobalt edges!
+      drawPixelAuraZones(ctx, cam, t, {
+        alpha: 0.68,
+        cell: 18,
+        worldZ: -120,
+        zones: [
+          { x: -740, y: -320, r: 420, col: [255, 58, 152], spd: 0.48, ph: 0.6 + idx },
+          { x:  740, y:  320, r: 440, col: [255, 58, 152], spd: 0.42, ph: 2.3 + idx },
+          { x:  720, y: -300, r: 360, col: [92, 232, 245], spd: 0.50, ph: 4.1 + idx },
+          { x: -720, y:  310, r: 360, col: [92, 232, 245], spd: 0.44, ph: 5.5 + idx },
+        ],
+      });
+
+      const cols = 30, rows = 18;
+      const spanW = 2240, spanH = 1280;
+      const cw = spanW / cols, chH = spanH / rows;
+      ctx.save();
+      applyLayer3D(ctx, cam, 0, 0, -40);
       ctx.strokeStyle = "rgba(255,255,255,0.86)";
       ctx.fillStyle = "#FFFFFF";
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const cx = (c + 0.5) * cw, cy = (r + 0.5) * chH;
+          const cx = (c + 0.5) * cw - spanW / 2, cy = (r + 0.5) * chH - spanH / 2;
           const v = Math.sin(c * 0.45 + r * 0.35 - lt * 6.0 + idx);
+          const rad = 13.5 + aud.bass * 2.5;
           if (v > 0) {
             ctx.lineWidth = 2.4;
             ctx.beginPath();
             for (let k = 0; k < 6; k++) {
               const a = lt * 1.8 + (k * Math.PI) / 6;
-              ctx.moveTo(cx - Math.cos(a) * 14, cy - Math.sin(a) * 14);
-              ctx.lineTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
+              ctx.moveTo(cx - Math.cos(a) * rad, cy - Math.sin(a) * rad);
+              ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
             }
             ctx.stroke();
           } else {
             ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+            ctx.arc(cx, cy, rad * 0.85, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
       }
+      ctx.restore();
     } else {
       ctx.fillStyle = "#050507";
       ctx.fillRect(0, 0, W, H);
       const img = cache.images[ch.key];
       if (img) {
         ctx.save();
-        ctx.translate(W / 2, H / 2);
-        ctx.scale(lerp(1.04, 1.12, aeBellSoft(u)), lerp(1.04, 1.12, aeBellSoft(u)));
-        drawCover(ctx, img, -W / 2, -H / 2, W, H, 1.04, 0, -0.06);
+        applyLayer3D(ctx, { x: cam.x * 0.45, y: cam.y * 0.45, zoom: lerp(1.06, 1.14, aeBellSoft(u)) * fl.dZoom, roll: cam.roll * 0.4 }, 0, 0, -140);
+        drawCover(ctx, img, -1080, -610, 2160, 1220, 1.02, 0, -0.06);
         ctx.fillStyle = "rgba(5,5,8,0.34)";
-        ctx.fillRect(-W / 2, -H / 2, W, H);
+        ctx.fillRect(-1080, -610, 2160, 1220);
         ctx.restore();
       }
+      // Subtle pink/cyan Bayer-pixelated corner glow over photo edges
+      drawPixelAuraZones(ctx, cam, t, {
+        alpha: 0.46,
+        cell: 18,
+        worldZ: -80,
+        zones: [
+          { x: -820, y: -390, r: 340, col: [242, 48, 142], spd: 0.42, ph: 1.0 + idx },
+          { x:  820, y: -370, r: 340, col: [72, 215, 232], spd: 0.38, ph: 3.1 + idx },
+        ],
+      });
     }
 
-    // Lower-third on photo beats (keeps smiling faces 100% clear!), centered on cobalt beats
+    // Lower-third on photo beats (keeps faces clear!), centered on cobalt beats — floating in 3D!
     const isPhoto = ch.style === "photo";
-    const slabCenterY = isPhoto ? (H - 185) : (H / 2);
+    const slabWorldY = isPhoto ? (H / 2 - 185) : 0;
     const slabW = 1380;
     const slabH = isPhoto ? 204 : 260;
 
     ctx.save();
-    ctx.translate(W / 2, slabCenterY);
+    applyLayer3D(ctx, cam, 0, slabWorldY, 36);
     ctx.scale(punchScale, punchScale);
     ctx.fillStyle = ch.style === "cobalt" ? "rgba(5,5,8,0.94)" : "rgba(5,5,8,0.90)";
     roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
@@ -150,6 +183,15 @@
     ctx.fillStyle = ch.style === "cobalt" ? "#5CE1E6" : "#FFD43B";
     ctx.fillText(ch.sub, 0, isPhoto ? 48 : 64);
     ctx.restore();
+
+    // Tumbling 3D Halftone Stars accenting the corners
+    drawHalftoneStar3D(ctx, 185, 190, isPhoto ? 74 : 92, t, {
+      seed: 2.5 + idx, alpha: isPhoto ? 0.80 : 0.90, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 185, isPhoto ? 195 : H - 195, isPhoto ? 72 : 94, t, {
+      seed: 6.8 + idx, alpha: isPhoto ? 0.80 : 0.90, dotStep: 5, audioBoost: aud.mid,
+    });
+
     ctx.restore();
 
     return {
@@ -164,14 +206,16 @@
   // =========================================================================
   // 6B-1: 76.070s – 79.524s — Smooth 3D Cinema Wall of Real Kids & Events!
   // =========================================================================
+  // Replaced empty hall shki_hall_vr -> live event_vgik_talk (100% live people & kids!)
   const WALL_KEYS = [
-    "shki_hall_vr", "awards_diploma1", "studio_photo2", "studio_vr",
+    "event_vgik_talk", "awards_diploma1", "awards_diploma3", "studio_vr",
     "project_voronets", "studio_anim", "studio_music", "event_chabrets",
     "awards_diploma2", "studio_sound", "event_alekseevka", "studio_design2",
   ];
   const WALL_ACCENTS = ["#FF5E7E", "#FFD43B", "#0047FF", "#4BE87A", "#38C8FF", "#FF9F1C"];
 
   function draw6B_Wall(ctx, t) {
+    const aud = getAudio(t);
     const lt = t - T_MID;
     const dur = T_LOCK - T_MID;
     const uAll = clamp01(lt / dur);
@@ -185,15 +229,29 @@
     const coll = pow3In(uCollapse);
     const outPix = 1 + 40 * pow2In(uCollapse);
 
+    const fl = camFloat(t, 1.0);
     const cam = {
-      x: lerp(-70, 50, aeBellSoft(uAll)) * (1 - coll),
-      y: lerp(18, -14, aeBellSoft(uAll)) * (1 - coll),
-      zoom: logLerp(1.04, 0.80, aeBellSoft(uAll)) * inScale * lerp(1.0, 1.38, coll),
-      roll: lerp(-0.018, 0.016, aeBellSoft(uAll)) * (1 - coll),
+      x: (lerp(-70, 50, aeBellSoft(uAll)) + fl.dx) * (1 - coll),
+      y: (lerp(18, -14, aeBellSoft(uAll)) + fl.dy) * (1 - coll),
+      zoom: logLerp(1.04, 0.80, aeBellSoft(uAll)) * fl.dZoom * inScale * lerp(1.0, 1.38, coll),
+      roll: (lerp(-0.018, 0.016, aeBellSoft(uAll)) + fl.dRoll) * (1 - coll),
     };
 
     ctx.fillStyle = "#050507";
     ctx.fillRect(0, 0, W, H);
+
+    // Glowing Pink/Magenta & Cobalt Bayer-Pixelated Aura Zones behind the 3D wall!
+    drawPixelAuraZones(ctx, cam, t, {
+      alpha: 0.78 * (1 - coll * 0.6),
+      cell: 18,
+      worldZ: -210,
+    });
+    drawHalftoneStar3D(ctx, 130, 150, 72, t, {
+      seed: 1.7, alpha: 0.82 * (1 - coll), dotStep: 4, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 130, H - 150, 76, t, {
+      seed: 5.4, alpha: 0.82 * (1 - coll), dotStep: 4, audioBoost: aud.mid,
+    });
 
     const cols = 4, rows = 3;
     const cw = 430, ch = 285, gx = 468, gy = 322;
@@ -278,136 +336,145 @@
   }
 
   // =========================================================================
-  // 6B-2: 79.524s – 83.827s — 100% CLEAN GRAND MONOLITH CLOSING!
-  //   - REMOVED pixel square mess above ШКИ СТРОИТЕЛЬ!
-  //   - ZERO dots, ZERO slashes, ZERO arrows, ZERO links!
+  // 6B-2: 79.524s – 83.827s — SEAMLESS LOOP ENDING MATCHING ACT 1A!
+  //   - REMOVED "ИТОГИ 2026" pill -> mirrors Act 1A ("ШКОЛА КРЕАТИВНЫХ ИНДУСТРИЙ"
+  //     + True 3D Spinning SHKI Ring + Audio EQ + Halftone 3D Stars + smooth dark fade!)
   // =========================================================================
   function draw6B_Monolith(ctx, t) {
+    const aud = getAudio(t);
     const lt = t - T_LOCK;
     const dur = T1 - T_LOCK;
     const uAll = clamp01(lt / dur);
 
     const uIn = clamp01(lt / 0.50);
-    const inScale = lerp(0.84, 1.0, expoOut(uIn));
+    const inScale = lerp(0.86, 1.0, expoOut(uIn));
     const inAlpha = lerp(0.25, 1.0, expoOut(uIn));
     const inPix = 1 + 40 * pow2In(1 - uIn);
 
     const finalHit = Math.exp(-Math.max(0, t - T_END) * 4.5) * (t >= T_END ? 1 : 0);
-    const endFade = 1 - smoothstep(invLerp(T1 - 0.55, T1, t));
+    // Smooth dark fade-out matching Act 1A's dark fade-in for seamless loop!
+    const endFade = 1 - smoothstep(invLerp(T1 - 0.72, T1, t));
 
+    const fl = camFloat(t, 1.05);
     const cam = {
-      x: 0,
-      y: lerp(10, -4, aeBellSoft(uAll)),
-      zoom: logLerp(0.96, 1.03, aeBellSoft(uAll)) * inScale * (1 + finalHit * 0.016),
-      roll: lerp(-0.008, 0, aeBellSoft(clamp01(lt / 2.2))),
+      x: lerp(24, -24, aeBellSoft(uAll)) + fl.dx,
+      y: lerp(-14, 16, aeBellSoft(uAll)) + fl.dy,
+      zoom: logLerp(1.03, 0.96, aeBellSoft(uAll)) * fl.dZoom * inScale * (1 + finalHit * 0.016),
+      roll: lerp(0.010, -0.012, aeBellSoft(uAll)) + fl.dRoll,
     };
 
-    ctx.fillStyle = "#050507";
+    ctx.fillStyle = "#070708";
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
     ctx.globalAlpha = inAlpha * endFade;
 
-    // 1. Bayer-dithered SHKI amphitheater backdrop
+    // 1. DARKER Monochrome Pixelated Bayer SHKI amphitheater backdrop (matches Act 1A loop!)
     const bgDith = cache.dithers["shki_hall_vr"];
     if (bgDith) {
       ctx.save();
-      applyLayer3D(ctx, cam, 0, 0, -320);
-      ctx.globalAlpha = 0.30;
-      drawCover(ctx, bgDith, -1240, -720, 2480, 1440, 1.05, 0, 0);
-      const vg = ctx.createRadialGradient(0, 0, 200, 0, 0, 1220);
-      vg.addColorStop(0, "rgba(5,5,7,0.44)");
-      vg.addColorStop(0.58, "rgba(5,5,7,0.68)");
+      applyLayer3D(ctx, { x: cam.x * 0.5, y: cam.y * 0.5, zoom: 1.0, roll: cam.roll * 0.5 }, 0, 0, -280);
+      ctx.globalAlpha = 0.26;
+      ctx.filter = "grayscale(90%) contrast(120%) brightness(82%)";
+      drawCover(ctx, bgDith, -1240, -720, 2480, 1440, 1.04, 0, 0);
+      ctx.filter = "none";
+      const vg = ctx.createRadialGradient(0, 0, 160, 0, 0, 1220);
+      vg.addColorStop(0, "rgba(5,5,7,0.48)");
+      vg.addColorStop(0.55, "rgba(5,5,7,0.68)");
       vg.addColorStop(1, "rgba(5,5,7,0.96)");
       ctx.fillStyle = vg;
       ctx.fillRect(-1240, -720, 2480, 1440);
       ctx.restore();
     }
 
-    // 2. Soft wide prismatic brandbook wash (ZERO harsh circle ball!)
+    // 2. Soft Wide Prismatic Lens Wash
     ctx.save();
-    applyLayer3D(ctx, cam, 0, -10, -210);
+    applyLayer3D(ctx, cam, 0, -20, -240);
     ctx.globalCompositeOperation = "screen";
-    const pSc = lerp(1.15, 1.48, aeBellSoft(uAll));
-    ctx.rotate(lerp(-0.30, -0.16, uAll));
-    ctx.globalAlpha = 0.44;
-    ctx.drawImage(cache.prismWarm, -580 * pSc, -460 * pSc, 1160 * pSc, 860 * pSc);
-    ctx.globalAlpha = 0.40;
-    ctx.drawImage(cache.prismCool, -600 * pSc, -300 * pSc, 1200 * pSc, 860 * pSc);
+    const pSc = lerp(1.22, 1.0, aeBellSoft(uAll)) * (1 + aud.bass * 0.08);
+    ctx.rotate(lerp(-0.16, -0.34, aeBellSoft(uAll)));
+    ctx.globalAlpha = 0.30 + 0.14 * aud.rms;
+    ctx.drawImage(cache.prismWarm, -620 * pSc, -520 * pSc, 1240 * pSc, 920 * pSc);
+    ctx.globalAlpha = 0.28 + 0.14 * aud.mid;
+    ctx.drawImage(cache.prismCool, -640 * pSc, -280 * pSc, 1280 * pSc, 920 * pSc);
     ctx.restore();
 
-    // 3. Official 3D SHKI Ring Logo gracefully behind clean typography
+    // 3. Organic Pink/Magenta & Cobalt-Cyan Pixelized Aura Zones (exact match with Act 1A, ZERO equalizer!)
+    drawPixelAuraZones(ctx, cam, t, {
+      alpha: 0.78,
+      cell: 18,
+      worldZ: -170,
+    });
+
+    // 4. Halftone 3D 4-Point Stars (matches Act 1A!)
+    drawHalftoneStar3D(ctx, 255, 248, 122, t, {
+      seed: 1.4, rxSpeed: 0.65, rySpeed: 1.05, rzSpeed: 0.28,
+      alpha: 0.88, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneStar3D(ctx, W - 260, H - 270, 108, t, {
+      seed: 4.7, rxSpeed: -0.58, rySpeed: 0.96, rzSpeed: -0.34,
+      alpha: 0.84, dotStep: 5, audioBoost: aud.mid,
+    });
+
+    // 5. Official 3D SHKI Ring Logo (matches Act 1A loop!)
     if (cache.logos.ring_solid_light) {
       ctx.save();
-      applyLayer3D(ctx, cam, 0, -10, 15);
-      const rScale = logLerp(0.64, 0.56, expoOut(uIn));
-      ctx.rotate(lerp(-0.12, -0.02, aeBellSoft(uAll)));
-      ctx.globalAlpha = 0.22;
+      applyLayer3D(ctx, cam, 0, -34, 48);
+      const rScale = logLerp(0.56, 0.48, expoOut(uIn)) * (1 + aud.bass * 0.025);
+      ctx.rotate(lerp(0.04, -0.14, aeBellSoft(uAll)));
+      ctx.globalAlpha = 0.24;
       const rw = 2350 * rScale;
       const rh = 1285 * rScale;
       ctx.drawImage(cache.logos.ring_solid_light, -rw / 2, -rh / 2, rw, rh);
       ctx.restore();
     }
 
-    // 4. 100% CLEAN GRAND TYPOGRAPHY (NO messy pixel blob above, NO dots, NO links!)
+    // 6. Exact Loop-Matched Opening Typography (NO "ИТОГИ 2026"!)
     ctx.save();
-    applyLayer3D(ctx, cam, 0, 6, 60);
+    applyLayer3D(ctx, cam, 0, 0, 28);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.72)";
+    ctx.shadowBlur = 28;
 
-    ctx.font = '800 120px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = '800 124px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.fillStyle = "#F5F2EC";
+    ctx.fillText("ШКОЛА", 0, -146);
+
+    ctx.font = 'italic 400 120px "Times New Roman", "Georgia", serif';
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText("ШКИ СТРОИТЕЛЬ", 0, -96);
+    ctx.fillText("КРЕАТИВНЫХ", 0, -22);
 
-    ctx.font = 'italic 400 52px "Times New Roman", "Georgia", serif';
-    ctx.fillStyle = "rgba(245,242,236,0.94)";
-    ctx.fillText("Школа креативных индустрий", 0, -6);
+    ctx.font = '800 124px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.fillStyle = "#F5F2EC";
+    ctx.fillText("ИНДУСТРИЙ", 0, 102);
+    resetShadow(ctx);
 
-    const uBar = invLerp(0.24, 0.80, lt);
-    if (uBar > 0) {
-      const bw = 560 * expoOut(uBar);
-      const bh = 90;
-      const by = 110;
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.65)";
-      ctx.shadowBlur = 36;
-      ctx.shadowOffsetY = 14;
-      ctx.fillStyle = "#FFFFFF";
-      roundRectPath(ctx, -bw / 2, by - bh / 2, bw, bh, 8);
-      ctx.fill();
-      resetShadow(ctx);
+    const uSub = invLerp(0.18, 0.72, lt);
+    if (uSub > 0) {
+      const ruleW = 330 * expoOut(uSub);
+      ctx.strokeStyle = "rgba(255,255,255,0.42)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-ruleW, 272);
+      ctx.lineTo(ruleW, 272);
+      ctx.stroke();
 
-      if (uBar > 0.45) {
-        ctx.fillStyle = "#0047FF";
-        ctx.fillRect(-bw / 2, by - bh / 2, 10, bh);
-        ctx.fillStyle = "#FF5E7E";
-        ctx.fillRect(bw / 2 - 10, by - bh / 2, 10, bh);
-
-        ctx.globalAlpha = smoothstep(invLerp(0.45, 0.92, uBar));
-        ctx.font = '800 50px "Golos Text", "Bahnschrift", sans-serif';
-        ctx.fillStyle = "#070708";
-        ctx.fillText("ИТОГИ 2026", 0, by + 2);
-      }
-      ctx.restore();
-    }
-
-    const uFoot = invLerp(0.65, 1.30, lt);
-    if (uFoot > 0) {
-      ctx.globalAlpha = smoothstep(uFoot) * 0.90;
-      ctx.font = '600 26px "Golos Text", sans-serif';
-      ctx.fillStyle = "#F2EFE9";
-      ctx.fillText("Творчество, технологии, возможности", 0, 214);
+      ctx.globalAlpha = smoothstep(uSub);
+      ctx.font = '700 28px "Golos Text", sans-serif';
+      ctx.fillStyle = "rgba(245,242,236,0.95)";
+      ctx.fillText("Город Строитель", 0, 316);
     }
     ctx.restore();
 
-    drawDust3D(ctx, cam, t, "255,248,238", 0.75);
+    drawDust3D(ctx, cam, t, "245,240,232", 0.75);
     ctx.restore();
 
     return {
       zoomBlur: uIn < 1 ? 0.055 * (1 - expoOut(uIn)) : 0,
-      chroma: (uIn < 1 ? 4.5 * (1 - expoOut(uIn)) : 0) + finalHit * 3.5 + 0.3,
+      chroma: (uIn < 1 ? 4.5 * (1 - expoOut(uIn)) : 0) + finalHit * 3.5 + 0.35,
       pixelate: inPix,
-      bloom: 0.30,
+      bloom: 0.34,
       vignette: 0.34,
     };
   }
