@@ -1,12 +1,13 @@
 /* ============================================================================
- * ACT 3 (27.7251s – 41.5380s | Bars 16–24 | Sub-Bass Riser -> Pre-Drop Breath!) — MASTER v3
+ * ACT 3 (27.7251s – 41.5380s | Bars 16–24 | Sub-Bass Riser -> Pre-Drop Breath!) — MASTER v7
  *   3A (27.73–34.63s | Bars 16–20): FULL-COLOR PIN 2 ("Grid Displacement Effect")!
- *   3B (34.63–38.95s): Smooth Photo Strobe (replaced studio_photo2!) ->
- *                      ORGANICALLY SCATTERED 3D Photo Dome (no rigid 4x4 grid!)
- *                      + proper Russian declension (СОБЫТИЕ/СОБЫТИЯ/СОБЫТИЙ)
- *   3C (38.95–41.54s | 2.59s LONGER HOLD!): Live Track-Reactive Stillness Before
- *                      Climax (Radial EQ + Wave Ribbons + Halftone 3D Stars) ->
- *                      Pixel Implosion -> DROP 1 at exact 41.5380s!
+ *   3B (34.63–38.95s): Smooth Photo Strobe -> EPIC PIXEL-MOSAIC DISSOLVE (~35.5–36.2s) ->
+ *                      ORGANICALLY SCATTERED 3D Photo Constellation + BIGGER Counter Slab
+ *                      (REMOVED "ШКИ СТРОИТЕЛЬ 2026"!)
+ *   3C (38.95–41.54s | 2.59s): FULL 3D CHROMATIC PIXEL EXPLOSION ("ВЗРЫВ ПИКСЕЛЬНЫЙ")
+ *                      shattering into "2026 / ГЛАВНЫЕ ПОБЕДЫ / и достижения ШКИ" over
+ *                      dark monochrome Bayer school hall + pink/cobalt pixel aura zones +
+ *                      tumbling 3D halftone stars -> DROP 1 at exact 41.5380s!
  * ============================================================================ */
 (() => {
   const E = window.SHKI;
@@ -21,10 +22,9 @@
 
   const T0 = T.ACT3;                    // 27.7251s (Bar 16)
   const T_B20 = barT(20);               // 34.6316s (Bar 20)
-  const T_STILL = T.STILL - 2 * BEAT;   // 38.9481s (+0.86s LONGER stillness hold before DROP 1!)
+  const T_STILL = T.STILL - 2 * BEAT;   // 38.9481s (Pixel Explosion -> Stillness before DROP 1!)
   const T1 = T.DROP1;                   // 41.5380s (Bar 24 — MASSIVE DROP 1 locked to beat!)
 
-  // 4 FULL-COLOR Hero Milestones (1 FULL BAR = 1.727s each)
   const PIN2_BEATS = [
     { key: "event_vgik_talk",  month: "ФЕВРАЛЬ", title: "МАСТЕРА ВГИК В ШКИ",   sub: "Творческая встреча и мастер-класс" },
     { key: "project_voronets", month: "АПРЕЛЬ",  title: "КОМИКС «ВОРОНЕЦ»",     sub: "Авторская презентация студийцев" },
@@ -124,7 +124,6 @@
     }
     ctx.restore();
 
-    // Lower-Third Editorial Title Block
     const uTxt = clamp01(slotT / 0.24);
     const txSlide = 42 * (1 - pow4Out(uTxt));
     ctx.save();
@@ -166,8 +165,8 @@
   }
 
   // =========================================================================
-  // 3B: 34.632s – 38.948s — Photo Strobe (NO studio_photo2!) ->
-  //                         ORGANICALLY SCATTERED 3D Photo Constellation!
+  // 3B: 34.632s – 38.948s — Strobe -> Silky Pixel-Mosaic Dissolve (~35.5–36.2s) ->
+  //                         Scattered 3D Constellation + BIGGER Clean Counter Slab!
   // =========================================================================
   const DOME_KEYS = [
     "awards_diploma3", "studio_vr", "event_open_doors", "awards_diploma1",
@@ -176,24 +175,24 @@
     "event_craft", "project_voronets2", "event_marketing", "event_alekseevka",
   ];
 
-  // Hand-crafted + seeded organic 3D scatter (varied sizes, random tilt, depth layers, non-grid!)
+  // First 5 cards have order=0 so they appear IMMEDIATELY out of the pixel dissolve at 35.93s (no black gap!)
   const SCATTER_LAYOUT = [
     { x: -790, y: -360, z:  110, sc: 1.08, tilt: -0.14, order: 0  },
-    { x:  690, y: -330, z:  145, sc: 1.02, tilt:  0.16, order: 3  },
-    { x: -240, y: -410, z:  -45, sc: 0.94, tilt:  0.07, order: 6  },
-    { x:  295, y: -375, z:   55, sc: 0.88, tilt: -0.09, order: 1  },
-    { x: -840, y:   25, z:   85, sc: 1.12, tilt:  0.11, order: 4  },
-    { x:  830, y:   60, z:  125, sc: 1.06, tilt: -0.12, order: 7  },
-    { x: -465, y: -155, z: -120, sc: 0.82, tilt: -0.06, order: 10 },
-    { x:  495, y: -145, z:  -95, sc: 0.85, tilt:  0.08, order: 13 },
-    { x: -490, y:  210, z:  -75, sc: 0.86, tilt:  0.10, order: 2  },
-    { x:  460, y:  245, z:  -50, sc: 0.84, tilt: -0.08, order: 8  },
-    { x: -765, y:  375, z:  135, sc: 1.04, tilt: -0.15, order: 5  },
-    { x:  745, y:  385, z:  115, sc: 1.10, tilt:  0.13, order: 9  },
-    { x: -165, y:  415, z:   35, sc: 0.96, tilt: -0.05, order: 11 },
-    { x:  215, y:  390, z:  -15, sc: 0.92, tilt:  0.09, order: 14 },
-    { x:  -35, y: -250, z: -175, sc: 0.78, tilt: -0.04, order: 12 },
-    { x:   75, y:  255, z: -155, sc: 0.80, tilt:  0.06, order: 15 },
+    { x:  690, y: -330, z:  145, sc: 1.02, tilt:  0.16, order: 0  },
+    { x: -765, y:  375, z:  135, sc: 1.04, tilt: -0.15, order: 0  },
+    { x:  745, y:  385, z:  115, sc: 1.10, tilt:  0.13, order: 0  },
+    { x: -840, y:   25, z:   85, sc: 1.12, tilt:  0.11, order: 0  },
+    { x:  830, y:   60, z:  125, sc: 1.06, tilt: -0.12, order: 2  },
+    { x: -240, y: -410, z:  -45, sc: 0.94, tilt:  0.07, order: 3  },
+    { x:  295, y: -375, z:   55, sc: 0.88, tilt: -0.09, order: 4  },
+    { x: -490, y:  210, z:  -75, sc: 0.86, tilt:  0.10, order: 5  },
+    { x:  460, y:  245, z:  -50, sc: 0.84, tilt: -0.08, order: 6  },
+    { x: -465, y: -155, z: -120, sc: 0.82, tilt: -0.06, order: 7  },
+    { x:  495, y: -145, z:  -95, sc: 0.85, tilt:  0.08, order: 8  },
+    { x: -165, y:  415, z:   35, sc: 0.96, tilt: -0.05, order: 9  },
+    { x:  215, y:  390, z:  -15, sc: 0.92, tilt:  0.09, order: 10 },
+    { x:  -35, y: -250, z: -175, sc: 0.78, tilt: -0.04, order: 11 },
+    { x:   75, y:  255, z: -155, sc: 0.80, tilt:  0.06, order: 12 },
   ];
 
   const DOME_SLOTS = SCATTER_LAYOUT.map((p, i) => ({
@@ -203,14 +202,36 @@
     z: p.z,
     scBase: p.sc,
     tilt: p.tilt,
-    enterAt: (p.order / 16) * 1.68,
+    enterAt: p.order === 0 ? 0.0 : (p.order / 13) * 1.48,
   }));
+
+  const EXPLODE_COLS = ["#FF3B9A", "#5CE1E6", "#0047FF", "#F5D000", "#FFFFFF", "#B829FF"];
+
+  // Pre-seeded 168 3D pixel explosion chunks for the 38.95s detonation!
+  const EXPLODE_SHARDS = [];
+  for (let i = 0; i < 168; i++) {
+    const ang = hash1(i * 41.7 + 3) * Math.PI * 2;
+    const speed = lerp(420, 2250, Math.pow(hash1(i * 19.3 + 11), 0.75));
+    const vz = lerp(-180, 620, hash1(i * 73.1 + 5));
+    EXPLODE_SHARDS.push({
+      ang,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed * 0.74,
+      vz,
+      x0: (hash1(i * 13.7 + 2) - 0.5) * 460,
+      y0: (hash1(i * 29.1 + 9) - 0.5) * 220,
+      z0: (hash1(i * 53.9 + 4) - 0.5) * 140,
+      sz: lerp(14, 48, hash1(i * 61.3 + 7)),
+      col: EXPLODE_COLS[i % EXPLODE_COLS.length],
+      spin: (hash1(i * 83.1) - 0.5) * 6.0,
+    });
+  }
 
   function draw3B(ctx, t) {
     const aud = getAudio(t);
     const lt = t - T_B20;
     const dur = T_STILL - T_B20;
-    const strobeDur = BAR * 0.75; // 1.295s snappy 4-word strobe -> leaves ~3.02s for rich 3D dome!
+    const strobeDur = BAR * 0.75; // 1.295s (ends at 35.926s)
 
     if (lt < strobeDur) {
       const nFlash = 8;
@@ -219,12 +240,15 @@
       const key = DOME_KEYS[fIdx % DOME_KEYS.length];
       const img = cache.images[key];
       const roll = (fIdx % 2 === 0 ? 1 : -1) * 0.025;
-      const zScale = logLerp(1.04, 1.18, fu);
+      // Smooth pixel-mosaic dissolve & zoom pull-out over the last 0.42s into 36s!
+      const uExitStrobe = invLerp(strobeDur - 0.42, strobeDur, lt);
+      const zScale = logLerp(1.04, 1.18, fu) * lerp(1.0, 0.86, pow3In(uExitStrobe));
 
       ctx.fillStyle = "#060608";
       ctx.fillRect(0, 0, W, H);
       if (img) {
         ctx.save();
+        ctx.globalAlpha = 1 - 0.55 * smoothstep(uExitStrobe);
         ctx.translate(W / 2, H / 2);
         ctx.rotate(roll);
         ctx.scale(zScale, zScale);
@@ -234,6 +258,7 @@
       const tickWords = ["365 ДНЕЙ", "6 СТУДИЙ", "170 СОБЫТИЙ", "ПОБЕДЫ 2026"];
       const tw = tickWords[Math.floor((lt / strobeDur) * 4) % 4];
       ctx.save();
+      ctx.globalAlpha = 1 - smoothstep(uExitStrobe);
       ctx.fillStyle = "rgba(0,0,0,0.72)";
       ctx.fillRect(0, H / 2 - 64, W, 128);
       ctx.font = '800 80px "Golos Text", sans-serif';
@@ -243,36 +268,57 @@
       ctx.fillText(tw, W / 2, H / 2);
       ctx.restore();
 
-      const flashPix = 1 + 22 * pow2In(clamp01(1 - fu * 3.0));
+      // Shattering chromatic pixel blocks appear smoothly during 35.51–35.93s seam!
+      if (uExitStrobe > 0.02) {
+        const step15 = Math.floor(t * 15);
+        ctx.save();
+        for (let k = 0; k < 44; k++) {
+          const px = hash1(k * 37.3 + step15 * 3.1) * W;
+          const py = hash1(k * 71.9 + step15 * 5.7) * H;
+          const sz = lerp(18, 56, uExitStrobe) * (0.6 + 0.8 * hash1(k * 13.1));
+          ctx.fillStyle = EXPLODE_COLS[k % EXPLODE_COLS.length];
+          ctx.globalAlpha = 0.58 * uExitStrobe;
+          ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+        }
+        ctx.restore();
+      }
+
+      const flashPix = 1 + 20 * pow2In(clamp01(1 - fu * 3.0));
+      const exitStrobePix = 1 + 42 * pow2In(uExitStrobe);
       return {
-        zoomBlur: 0.03 * (1 - fu),
-        chroma: 3.5 + 2.0 * (1 - fu),
-        pixelate: flashPix,
-        bloom: 0.22,
+        zoomBlur: 0.03 * (1 - fu) - 0.05 * pow2In(uExitStrobe),
+        chroma: 3.2 + 2.0 * (1 - fu) + 4.5 * pow2In(uExitStrobe),
+        pixelate: Math.max(flashPix, exitStrobePix),
+        bloom: 0.24,
         vignette: 0.36,
       };
     }
 
-    // Organic Scattered 3D Photo Constellation!
+    // Organic Scattered 3D Photo Constellation (35.93s – 38.95s)
     const dmT = lt - strobeDur;
     const dmDur = dur - strobeDur;
     const uDome = clamp01(dmT / dmDur);
-    const shakeAmp = lerp(1.0, 6.5, pow2In(uDome));
+    // Smooth pixel-mosaic entry resolving from 42px -> 1px over first 0.38s!
+    const uDomeIn = clamp01(dmT / 0.38);
+    // Pre-explosion charge over the final 0.36s (38.59s – 38.95s) right before the 38.95s Pixel Explosion!
+    const uCharge = invLerp(dmDur - 0.36, dmDur, dmT);
+
+    const shakeAmp = lerp(1.0, 6.5, pow2In(uDome)) + uCharge * 12.0;
 
     const fl = camFloat(t, 1.1);
     const cam = {
       x: Math.sin(t * 72.3) * shakeAmp + fl.dx,
       y: Math.cos(t * 88.7) * shakeAmp + fl.dy,
-      zoom: logLerp(1.06, 0.78, aeBellSoft(uDome)) * fl.dZoom,
+      zoom: logLerp(1.04, 0.78, aeBellSoft(uDome)) * fl.dZoom * lerp(1.16, 1.0, expoOut(uDomeIn)) * lerp(1.0, 1.14, pow3In(uCharge)),
       roll: Math.sin(uDome * Math.PI) * 0.032 + fl.dRoll,
     };
 
     ctx.fillStyle = "#040406";
     ctx.fillRect(0, 0, W, H);
 
-    // Organic Pink/Cobalt Pixelized Aura Zones behind scattered 3D photos (ZERO equalizer!)
+    // Organic Pink/Cobalt Pixelized Aura Zones behind scattered 3D photos!
     drawPixelAuraZones(ctx, cam, t, {
-      alpha: 0.72,
+      alpha: 0.74,
       cell: 18,
       worldZ: -200,
     });
@@ -288,18 +334,16 @@
     }
     ctx.restore();
 
-    // Painter's sort back-to-front by Z so deeper cards tuck cleanly behind foreground cards!
     const sorted = [...DOME_SLOTS].sort((a, b) => a.z - b.z);
     for (let i = 0; i < sorted.length; i++) {
       const s = sorted[i];
       if (dmT < s.enterAt) continue;
       const u = clamp01((dmT - s.enterAt) / 0.28);
-      const sc = lerp(1.52, 1.0, expoOut(u)) * s.scBase;
-      const a = clamp01(u * 2.6);
+      const sc = lerp(1.42, 1.0, expoOut(u)) * s.scBase * (1 + uCharge * 0.12);
+      const a = clamp01(s.enterAt === 0 ? lerp(0.45, 1.0, expoOut(uDomeIn)) : u * 2.6);
       const cw = 380, ch = 232;
-      // Gentle organic drift outward/float
-      const driftX = Math.sin(t * 1.5 + i * 2.1) * 8;
-      const driftY = Math.cos(t * 1.3 + i * 1.7) * 7;
+      const driftX = Math.sin(t * 1.5 + i * 2.1) * 8 + s.x * uCharge * 0.14;
+      const driftY = Math.cos(t * 1.3 + i * 1.7) * 7 + s.y * uCharge * 0.14;
 
       ctx.save();
       applyLayer3D(ctx, cam, s.x + driftX, s.y + driftY, s.z);
@@ -323,67 +367,52 @@
       ctx.restore();
     }
 
-    const countShown = Math.min(170, Math.floor(lerp(18, 170, pow2In(uDome))));
+    // BIGGER, CLEANER COUNTER SLAB (REMOVED "ШКИ СТРОИТЕЛЬ 2026" per user feedback!)
+    const countShown = Math.min(170, Math.floor(lerp(18, 170, pow2In(clamp01(uDome * 1.08)))));
     const wordEv = ruPlural(countShown, "СОБЫТИЕ", "СОБЫТИЯ", "СОБЫТИЙ");
+    const slabW = 760, slabH = 172;
+    const chargeScale = 1 + pow2In(uCharge) * 0.14;
+
     ctx.save();
-    ctx.fillStyle = "rgba(4,4,6,0.90)";
-    ctx.strokeStyle = "rgba(255,255,255,0.48)";
-    ctx.lineWidth = 1.8;
-    roundRectPath(ctx, W / 2 - 295, H / 2 - 64, 590, 128, 14);
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(chargeScale, chargeScale);
+    ctx.fillStyle = "rgba(4,4,6,0.92)";
+    ctx.strokeStyle = uCharge > 0.1 ? `rgba(255, 78, 152, ${0.55 + 0.45 * uCharge})` : "rgba(255,255,255,0.52)";
+    ctx.lineWidth = 2.4;
+    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 18);
     ctx.fill();
     ctx.stroke();
-    ctx.font = '800 58px "Golos Text", sans-serif';
+
+    ctx.font = '800 84px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`${countShown} ${wordEv}`, W / 2, H / 2 - 10);
-    ctx.font = '700 22px "Golos Text", sans-serif';
-    ctx.fillStyle = "#5CE1E6";
-    ctx.fillText("ШКИ СТРОИТЕЛЬ 2026", W / 2, H / 2 + 36);
+    ctx.fillText(`${countShown} ${wordEv}`, 0, 4);
     ctx.restore();
 
     return {
-      zoomBlur: 0.014 + 0.042 * pow2In(uDome),
-      chroma: 2.2 + 3.2 * pow2In(uDome),
-      pixelate: 1 + 20 * pow2In(clamp01(1 - dmT / 0.24)),
-      bloom: 0.28,
+      zoomBlur: 0.014 + 0.042 * pow2In(uDome) + 0.055 * pow2In(uCharge),
+      chroma: 2.2 + 3.0 * pow2In(uDome) + 4.5 * pow2In(uCharge),
+      pixelate: Math.max(1 + 40 * pow2In(1 - uDomeIn), 1 + 36 * pow2In(uCharge)),
+      bloom: 0.28 + uCharge * 0.18,
       vignette: 0.44,
     };
   }
 
   // =========================================================================
-  // 3C: 38.948s – 41.538s (2.59s LONGER HOLD!) — Track-Reactive Stillness
-  //     with Radial EQ, Wave Ribbons & Halftone 3D Stars -> DROP 1!
+  // 3C: 38.948s – 41.538s (2.59s!) — EPIC 3D CHROMATIC PIXEL EXPLOSION ("ВЗРЫВ ПИКСЕЛЬНЫЙ")
+  //     shattering into "2026 / ГЛАВНЫЕ ПОБЕДЫ / и достижения ШКИ" -> DROP 1!
   // =========================================================================
   function draw3C(ctx, t) {
     const aud = getAudio(t);
     const lt = t - T_STILL;
-    const dur = T1 - T_STILL; // 2.5899s (almost 1 full second longer for comfortable reading!)
+    const dur = T1 - T_STILL; // 2.5899s
 
     ctx.fillStyle = "#050508";
     ctx.fillRect(0, 0, W, H);
 
-    // Quick crisp implosion of the scattered 3D cards (0.00–0.32s)
-    const uImp = clamp01(lt / 0.32);
-    if (uImp < 1.0) {
-      const pull = pow3In(uImp);
-      const camImp = { x: 0, y: 0, zoom: logLerp(0.78, 0.45, pull), roll: pull * 0.22 };
-      for (const s of DOME_SLOTS) {
-        const px = lerp(s.x, 0, pull);
-        const py = lerp(s.y, 0, pull);
-        const cw = 380 * s.scBase * (1 - pull * 0.85);
-        const ch = 232 * s.scBase * (1 - pull * 0.85);
-        ctx.save();
-        applyLayer3D(ctx, camImp, px, py, lerp(s.z, 0, pull));
-        ctx.rotate(s.tilt * (1 - pull));
-        ctx.globalAlpha = 1 - pull;
-        const img = cache.images[s.key];
-        if (img) drawCover(ctx, img, -cw / 2, -ch / 2, cw, ch, 1, 0, 0);
-        ctx.restore();
-      }
-    }
-
-    const uBgIn = smoothstep(invLerp(0.14, 0.55, lt));
+    const uExplode = clamp01(lt / 0.88);
+    const uBgIn = smoothstep(invLerp(0.08, 0.46, lt));
     const uCalm = invLerp(0.24, dur - 0.42, lt);
     const uIgnite = invLerp(dur - 0.44, dur, lt);
     const fl = camFloat(t, 1.0);
@@ -394,7 +423,7 @@
       roll: lerp(-0.014, 0.012, smoothstep(uCalm)) + fl.dRoll,
     };
 
-    // 1. DARKER Monochrome Pixelated Bayer SHKI backdrop + Pink/Magenta & Cobalt Pixelized Zones (ZERO equalizer!)
+    // 1. DARKER Monochrome Pixelated Bayer SHKI backdrop + Pink/Magenta & Cobalt Pixelized Zones!
     if (uBgIn > 0.01) {
       ctx.save();
       ctx.globalAlpha = uBgIn * (1 - 0.55 * pow3In(uIgnite));
@@ -416,7 +445,6 @@
         ctx.restore();
       }
 
-      // Moody cobalt/magenta glow + crisp Bayer-pixelated pink/cobalt zones!
       const rg = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 1080);
       rg.addColorStop(0, `rgba(0, 71, 255, ${0.22 + aud.bass * 0.16})`);
       rg.addColorStop(0.45, `rgba(220, 38, 128, ${0.14 + aud.mid * 0.14})`);
@@ -455,7 +483,6 @@
       ctx.setLineDash([]);
       ctx.restore();
 
-      // Pinterest Halftone 3D 4-Point Stars flanking the hero text!
       drawHalftoneStar3D(ctx, 255, 290, 114, t, {
         seed: 2.8, rxSpeed: 0.75, rySpeed: 1.12, rzSpeed: 0.32,
         alpha: 0.90, dotStep: 5, audioBoost: aud.bass,
@@ -471,10 +498,10 @@
       ctx.restore();
     }
 
-    // Hero Typography — floats in true 3D camera parallax & holds cleanly ~1.95s!
-    if (lt >= 0.22) {
-      const uT = clamp01((lt - 0.22) / 0.24);
-      const scaleTxt = (1 - 0.22 * pow3In(uIgnite));
+    // 2. Hero Typography emerging cleanly out of the Pixel Explosion!
+    if (lt >= 0.14) {
+      const uT = clamp01((lt - 0.14) / 0.28);
+      const scaleTxt = lerp(0.76, 1.0, expoOut(uT)) * (1 - 0.22 * pow3In(uIgnite));
       ctx.save();
       applyLayer3D(ctx, cam, 0, -18, 36);
       ctx.scale(scaleTxt, scaleTxt);
@@ -496,6 +523,53 @@
       ctx.restore();
     }
 
+    // 3. FULL 3D CHROMATIC PIXEL EXPLOSION ("ВЗРЫВ ПИКСЕЛЬНЫЙ" — 0.00s .. 0.88s)!
+    if (uExplode < 1.0) {
+      const eBurst = expoOut(uExplode);
+      const fadeOut = 1 - smoothstep(invLerp(0.32, 0.96, uExplode));
+
+      // Expanding pixelated shockwave ring
+      ctx.save();
+      const shockR = lerp(80, 1280, eBurst);
+      const nRingBlocks = 48;
+      for (let b = 0; b < nRingBlocks; b++) {
+        const a = (b / nRingBlocks) * Math.PI * 2 + uExplode * 0.45;
+        const bx = W / 2 + Math.cos(a) * shockR;
+        const by = H / 2 + Math.sin(a) * shockR * 0.78;
+        const bsz = lerp(34, 10, uExplode);
+        ctx.fillStyle = (b % 3 === 0) ? "#FF3B9A" : (b % 3 === 1 ? "#5CE1E6" : "#FFFFFF");
+        ctx.globalAlpha = fadeOut * 0.82;
+        ctx.fillRect(bx - bsz / 2, by - bsz / 2, bsz, bsz);
+      }
+      ctx.restore();
+
+      // 168 3D Chromatic Pixel Chunks exploding radially outward from center!
+      const camExp = { x: 0, y: 0, zoom: 1.0, roll: 0 };
+      ctx.save();
+      for (let i = 0; i < EXPLODE_SHARDS.length; i++) {
+        const sh = EXPLODE_SHARDS[i];
+        const wx = sh.x0 + sh.vx * eBurst * 0.85;
+        const wy = sh.y0 + sh.vy * eBurst * 0.85;
+        const wz = sh.z0 + sh.vz * eBurst;
+        if (wz > 760) continue;
+        const pr = E.project3D(camExp, wx, wy, wz);
+        if (pr.x < -120 || pr.x > W + 120 || pr.y < -120 || pr.y > H + 120) continue;
+        const sz = sh.sz * pr.scale * lerp(1.25, 0.45, uExplode);
+        ctx.save();
+        ctx.globalAlpha = fadeOut * clamp01(1.15 - uExplode * 0.7);
+        ctx.translate(pr.x, pr.y);
+        ctx.fillStyle = sh.col;
+        ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+        // Secondary trailing pixel echo behind fast chunks!
+        if (uExplode < 0.65) {
+          ctx.globalAlpha *= 0.45;
+          ctx.fillRect(-sz / 2 - Math.cos(sh.ang) * sz * 1.1, -sz / 2 - Math.sin(sh.ang) * sz * 1.1, sz * 0.72, sz * 0.72);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
     // Cobalt drop ignition implosion ring right before 41.538s!
     if (uIgnite > 0) {
       ctx.save();
@@ -508,11 +582,12 @@
       ctx.restore();
     }
 
+    const expPix = 1 + 42 * pow2In(clamp01(1 - lt / 0.36));
     return {
-      zoomBlur: uImp < 1 ? 0.065 * (1 - uImp) : (uIgnite > 0 ? -0.06 * pow3In(uIgnite) : 0),
-      chroma: uImp < 1 ? 5.0 * (1 - uImp) : (uIgnite > 0 ? 6.0 * pow3In(uIgnite) : (0.4 + aud.bass * 0.9)),
-      pixelate: Math.max(1 + 26 * pow2In(1 - uImp), 1 + 42 * pow2In(uIgnite)),
-      bloom: 0.36,
+      zoomBlur: (lt < 0.40 ? 0.08 * (1 - lt / 0.40) : 0) + (uIgnite > 0 ? -0.06 * pow3In(uIgnite) : 0),
+      chroma: (lt < 0.50 ? 7.0 * (1 - lt / 0.50) : 0) + (uIgnite > 0 ? 6.0 * pow3In(uIgnite) : (0.4 + aud.bass * 0.9)),
+      pixelate: Math.max(expPix, 1 + 42 * pow2In(uIgnite)),
+      bloom: 0.36 + (lt < 0.35 ? 0.24 * (1 - lt / 0.35) : 0),
       vignette: 0.40,
     };
   }

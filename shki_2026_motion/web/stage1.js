@@ -124,8 +124,9 @@
   function draw1A(ctx, t) {
     const aud = getAudio(t);
     const uAll = invLerp(0.0, B2, t);
-    // Smooth dark fade-in for seamless loop with Act 6B-2 dark fade-out!
-    const loopFadeIn = smoothstep(invLerp(0.0, 0.46, t));
+    // Smooth dark + pixelization emergence from darkness for seamless loop with Act 6B-2!
+    const loopFadeIn = smoothstep(invLerp(0.0, 0.64, t));
+    const inPix = 1 + 42 * pow2In(clamp01(1 - t / 0.68));
     const uExit = invLerp(B2 - 0.36, B2, t);
     const exitScale = 1 + 0.22 * pow3In(uExit);
     const exitAlpha = 1 - 0.78 * smoothstep(uExit);
@@ -242,21 +243,32 @@
       ctx.restore();
     }
 
-    // Clean subtitle (ZERO dots, ZERO slashes!)
-    const uSub = invLerp(barT(1), barT(1) + 0.50, t);
+    // Editorial eyebrow lockup ABOVE "ШКОЛА" — clean cinema title balance, never clashes with ring bottom!
+    const uSub = invLerp(barT(1) - 0.55, barT(1) + 0.05, t);
     if (uSub > 0) {
-      const ruleW = 330 * expoOut(uSub);
-      ctx.strokeStyle = "rgba(255,255,255,0.42)";
-      ctx.lineWidth = 1.25;
+      const eSub = expoOut(uSub);
+      const eyY = -236 + 14 * (1 - eSub);
+      ctx.save();
+      ctx.globalAlpha = smoothstep(uSub);
+      ctx.font = '700 27px "Golos Text", sans-serif';
+      const label = "Г О Р О Д   С Т Р О И Т Е Л Ь";
+      const tw = ctx.measureText(label).width;
+      const ruleLen = 52 * eSub;
+      ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(-ruleW, 272);
-      ctx.lineTo(ruleW, 272);
+      ctx.moveTo(-tw / 2 - 24 - ruleLen, eyY);
+      ctx.lineTo(-tw / 2 - 24, eyY);
+      ctx.moveTo(tw / 2 + 24, eyY);
+      ctx.lineTo(tw / 2 + 24 + ruleLen, eyY);
       ctx.stroke();
 
-      ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 28px "Golos Text", sans-serif';
-      ctx.fillStyle = "rgba(245,242,236,0.95)";
-      ctx.fillText("Город Строитель", 0, 316);
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(label, 0, eyY);
+      resetShadow(ctx);
+      ctx.restore();
     }
     ctx.restore();
 
@@ -264,9 +276,9 @@
     ctx.restore();
 
     return {
-      zoomBlur: uExit > 0 ? 0.055 * pow3In(uExit) : 0,
-      chroma: uExit > 0 ? 5.0 * pow3In(uExit) : (0.35 + aud.bass * 0.8),
-      pixelate: Math.max(1, exitPix),
+      zoomBlur: (t < 0.55 ? -0.035 * (1 - t / 0.55) : 0) + (uExit > 0 ? 0.055 * pow3In(uExit) : 0),
+      chroma: (t < 0.55 ? 3.2 * (1 - t / 0.55) : 0) + (uExit > 0 ? 5.0 * pow3In(uExit) : (0.35 + aud.bass * 0.8)),
+      pixelate: Math.max(inPix, exitPix),
       bloom: 0.34,
       vignette: 0.34,
     };

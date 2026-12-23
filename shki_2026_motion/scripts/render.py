@@ -8,6 +8,7 @@ import argparse
 import subprocess
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import numpy as np
+from scipy.signal import butter, sosfilt
 from PIL import Image, ImageDraw
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
@@ -76,6 +77,62 @@ def render_probe(t0, t1, name, cols=4, rows=4):
     print(f"PROBE SAVED: {out_p}")
     return out_p
 
+def apply_music_automation(music, st0, SR):
+    """Tasteful pro audio automation on the music stem (never overdone!):
+    1. Rising swell + warm low-pass filter opening at the start (0.00s -> 1.85s)
+    2. Subtle breath dip right before Act 2 beat entry (13.48s -> 13.88s)
+    3. Cinematic underwater/muffle low-pass + dip during Act 3C Stillness (38.98s -> 41.36s)
+       opening sharply into Drop 1 (41.538s)!
+    """
+    n = len(music)
+    if n < 64:
+        return music
+    times = st0 + np.arange(n, dtype=np.float32) / float(SR)
+    # Precompute warm 680Hz low-pass filtered stem once
+    sos_lp = butter(4, 680.0 / (SR * 0.5), btype="low", output="sos")
+    muffled = sosfilt(sos_lp, music, axis=0).astype(np.float32)
+
+    wet = np.zeros(n, dtype=np.float32)
+    gain = np.ones(n, dtype=np.float32)
+
+    # 1. Intro rising swell (0.00s -> 1.90s): gentle rise from quiet muffled depth into crisp full brightness
+    m_intro = times < 1.90
+    if np.any(m_intro):
+        u = np.clip(times[m_intro] / 1.90, 0.0, 1.0)
+        # Smooth S-curve volume rise from 0.24 (-12dB) -> 1.00 (0dB)
+        s = u * u * (3.0 - 2.0 * u)
+        gain[m_intro] *= (0.24 + 0.76 * s)
+        # Low-pass opens smoothly across 0.0 -> 1.45s
+        u_lp = np.clip(times[m_intro] / 1.45, 0.0, 1.0)
+        wet[m_intro] = np.maximum(wet[m_intro], 0.80 * (1.0 - u_lp * u_lp * (3.0 - 2.0 * u_lp)))
+
+    # 2. Micro-breath dip before Act 2 house beat (13.45s -> 13.91s)
+    m_a2 = (times >= 13.45) & (times < 13.91)
+    if np.any(m_a2):
+        u = (times[m_a2] - 13.45) / 0.46
+        env = np.sin(np.pi * np.clip(u, 0.0, 1.0))
+        gain[m_a2] *= (1.0 - 0.22 * env)
+        wet[m_a2] = np.maximum(wet[m_a2], 0.38 * env)
+
+    # 3. Cinematic underwater muffle tension during Act 3C "ГЛАВНЫЕ ПОБЕДЫ" (38.98s -> 41.48s)
+    m_3c = (times >= 38.98) & (times < 41.48)
+    if np.any(m_3c):
+        t_loc = times[m_3c] - 38.98
+        dur_3c = 2.50
+        # Fast dip into muffled space (0.20s), hold (1.90s), crisp filter sweep open (0.40s)
+        env = np.ones_like(t_loc)
+        in_m = t_loc < 0.20
+        out_m = t_loc > (dur_3c - 0.40)
+        env[in_m] = t_loc[in_m] / 0.20
+        env[out_m] = np.clip((dur_3c - t_loc[out_m]) / 0.40, 0.0, 1.0)
+        env = env * env * (3.0 - 2.0 * env)
+        wet[m_3c] = np.maximum(wet[m_3c], 0.82 * env)
+        gain[m_3c] *= (1.0 - 0.26 * env)
+
+    out = music * (1.0 - wet[:, None]) + muffled * wet[:, None]
+    out *= gain[:, None]
+    return out
+
 def build_audio_mix(t0, t1, sfx_events, out_wav, music_gain=0.92, sfx_gain=0.85, fade_out=0.0):
     """Mixes exact beat-locked slice [t0, t1] of track.wav + clean tactile studio foley SFX -> two-pass -14 LUFS."""
     SR = 48000
@@ -97,6 +154,7 @@ def build_audio_mix(t0, t1, sfx_events, out_wav, music_gain=0.92, sfx_gain=0.85,
     else:
         music = music[:n_samples]
 
+    music = apply_music_automation(music, t0, SR)
     mix = music * music_gain
 
     # Load clean SFX manifest
@@ -279,6 +337,7 @@ def build_segmented_audio_mix(segments, sfx_events, out_wav, music_gain=0.92, sf
             music = np.vstack([music, np.zeros((n_samples - len(music), 2), dtype=np.float32)])
         else:
             music = music[:n_samples]
+        music = apply_music_automation(music, st0, SR)
         seg_mix = music * music_gain
 
         for ev in sfx_events:

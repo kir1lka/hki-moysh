@@ -634,6 +634,216 @@ window.SHKI = (() => {
   }
 
   /**
+   * 3D Tumbling Faceted Halftone/Pixelized MEDAL (matching the Pinterest halftone 3D star style!)
+   * Features a 3D V-shaped ribbon clasp + thick beveled 12-gon medallion disc + raised center star,
+   * shaded through the ordered 4x4 Bayer dot matrix in gold / cyan-white / hot-magenta / crimson.
+   */
+  function drawHalftoneMedal3D(ctx, x, y, size, t, opts = {}) {
+    const {
+      rxSpeed = 0.42,
+      rySpeed = 1.05,
+      rzSpeed = 0.22,
+      seed = 0,
+      alpha = 0.94,
+      dotStep = 5,
+      audioBoost = 0,
+    } = opts;
+
+    const R = size * (1 + audioBoost * 0.14);
+    const rx = Math.sin(t * rxSpeed + seed * 1.4) * 0.28;
+    const ry = t * rySpeed + seed * 2.3;
+    const rz = Math.sin(t * rzSpeed + seed * 0.9) * 0.16;
+
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+
+    function rot3(p) {
+      const [px, py, pz] = p;
+      const x1 = px * cy + pz * sy;
+      const z1 = -px * sy + pz * cy;
+      const y2 = py * cx - z1 * sx;
+      const z2 = py * sx + z1 * cx;
+      const x3 = x1 * cz - y2 * sz;
+      const y3 = x1 * sz + y2 * cz;
+      const pf = 920 / Math.max(260, 920 - z2);
+      return [x3 * pf, y3 * pf, z2];
+    }
+
+    // Build 3D geometry: 12-sided beveled medallion + top V-ribbon strips
+    const N = 12;
+    const rDisc = R * 0.72;
+    const dHalf = R * 0.13;
+    const discY = R * 0.28; // shift medallion down so ribbon sits cleanly above
+
+    const frontRing = [], backRing = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      frontRing.push(rot3([Math.cos(a) * rDisc, discY + Math.sin(a) * rDisc, dHalf]));
+      backRing.push(rot3([Math.cos(a) * rDisc, discY + Math.sin(a) * rDisc, -dHalf]));
+    }
+    const cFront = rot3([0, discY, dHalf * 1.35]);
+    const cBack  = rot3([0, discY, -dHalf * 1.35]);
+
+    // V-Ribbon quads (left & right angled straps meeting at clasp above disc)
+    const rLeft = [
+      rot3([-R * 0.56, -R * 0.96,  R * 0.04]),
+      rot3([-R * 0.14, -R * 0.96,  R * 0.04]),
+      rot3([ R * 0.06, discY - rDisc * 0.88,  R * 0.04]),
+      rot3([-R * 0.24, discY - rDisc * 0.88,  R * 0.04]),
+    ];
+    const rRight = [
+      rot3([ R * 0.14, -R * 0.96, -R * 0.04]),
+      rot3([ R * 0.56, -R * 0.96, -R * 0.04]),
+      rot3([ R * 0.24, discY - rDisc * 0.88, -R * 0.04]),
+      rot3([-R * 0.06, discY - rDisc * 0.88, -R * 0.04]),
+    ];
+
+    const tris = [];
+    // Helper to push triangle with palette tag ("gold" | "rim" | "ribbon")
+    function pushTri(va, vb, vc, kind, twoSided = false) {
+      const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+      const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      if (nz <= 0) {
+        if (!twoSided) return;
+        nx = -nx; ny = -ny; nz = -nz;
+      }
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const ndl = clamp01(nx * -0.42 + ny * -0.52 + nz * 0.74);
+      const spec = Math.pow(clamp01(nz * 0.82 + ndl * 0.55), 2.3);
+      const zAvg = (va[2] + vb[2] + vc[2]) / 3;
+      tris.push({ va, vb, vc, ndl, spec, zAvg, kind });
+    }
+
+    // Ribbon triangles (two-sided so they stay visible from front & back spin!)
+    pushTri(rLeft[0], rLeft[1], rLeft[2], "ribbon", true);
+    pushTri(rLeft[0], rLeft[2], rLeft[3], "ribbon", true);
+    pushTri(rRight[0], rRight[1], rRight[2], "ribbon", true);
+    pushTri(rRight[0], rRight[2], rRight[3], "ribbon", true);
+
+    // Medallion front, back & thick side rim
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      pushTri(cFront, frontRing[i], frontRing[j], "gold", false);
+      pushTri(cBack, backRing[j], backRing[i], "gold", false);
+      pushTri(frontRing[i], backRing[i], backRing[j], "rim", false);
+      pushTri(frontRing[i], backRing[j], frontRing[j], "rim", false);
+    }
+
+    // Raised 4-point center star emblem on BOTH faces of the medallion
+    const starPtsF = [], starPtsB = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      const rr = (i % 2 === 0) ? rDisc * 0.62 : rDisc * 0.22;
+      starPtsF.push(rot3([Math.cos(a) * rr, discY + Math.sin(a) * rr, dHalf * 1.48]));
+      starPtsB.push(rot3([Math.cos(a) * rr, discY + Math.sin(a) * rr, -dHalf * 1.48]));
+    }
+    const scF = rot3([0, discY, dHalf * 1.85]);
+    const scB = rot3([0, discY, -dHalf * 1.85]);
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8;
+      pushTri(scF, starPtsF[i], starPtsF[j], "emblem", false);
+      pushTri(scB, starPtsB[j], starPtsB[i], "emblem", false);
+    }
+
+    tris.sort((p, q) => p.zAvg - q.zAvg);
+
+    // Bounding box
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const tr of tris) {
+      for (const v of [tr.va, tr.vb, tr.vc]) {
+        if (v[0] < minX) minX = v[0];
+        if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1];
+        if (v[1] > maxY) maxY = v[1];
+      }
+    }
+    const pad = dotStep * 2;
+    minX = Math.floor((minX - pad) / dotStep) * dotStep;
+    maxX = Math.ceil((maxX + pad) / dotStep) * dotStep;
+    minY = Math.floor((minY - pad) / dotStep) * dotStep;
+    maxY = Math.ceil((maxY + pad) / dotStep) * dotStep;
+
+    function ptInTri(px, py, a, b, c) {
+      const d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1]);
+      const d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1]);
+      const d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1]);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+
+    // Warm gold-magenta soft glow behind the halftone medal
+    const gg = ctx.createRadialGradient(0, discY * 0.4, R * 0.1, 0, discY * 0.4, R * 1.05);
+    gg.addColorStop(0, "rgba(255, 212, 60, 0.24)");
+    gg.addColorStop(0.55, "rgba(235, 48, 138, 0.12)");
+    gg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(0, discY * 0.4, R * 1.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    const dotBase = dotStep * 0.45;
+    for (let gy = minY; gy <= maxY; gy += dotStep) {
+      const by = ((Math.round(gy / dotStep) % 4) + 4) % 4;
+      for (let gx = minX; gx <= maxX; gx += dotStep) {
+        const bx = ((Math.round(gx / dotStep) % 4) + 4) % 4;
+        const thresh = (BAYER4[by][bx] + 0.5) / 16.0;
+
+        let hit = null;
+        for (let k = tris.length - 1; k >= 0; k--) {
+          const tr = tris[k];
+          if (ptInTri(gx, gy, tr.va, tr.vb, tr.vc)) {
+            hit = tr;
+            break;
+          }
+        }
+        if (!hit) continue;
+
+        const lum = clamp01(0.30 + hit.ndl * 0.56 + hit.spec * 0.42);
+        if (lum < thresh * 0.56) continue;
+        const rDot = dotBase * lerp(0.58, 1.08, lum);
+
+        let colA, colB, colC;
+        if (hit.kind === "ribbon") {
+          colA = [225, 250, 255]; colB = [255, 52, 142]; colC = [125, 18, 86];
+        } else if (hit.kind === "emblem") {
+          colA = [255, 255, 255]; colB = [215, 252, 255]; colC = [92, 225, 230];
+        } else if (hit.kind === "rim") {
+          colA = [255, 240, 175]; colB = [245, 145, 38]; colC = [138, 42, 78];
+        } else {
+          // Gold medallion face
+          colA = [255, 252, 215]; colB = [255, 206, 48]; colC = [182, 78, 36];
+        }
+
+        let rr, ggC, bb;
+        if (hit.spec > 0.44 || lum > 0.78) {
+          const u = clamp01((lum - 0.60) / 0.40);
+          rr = Math.round(lerp(colB[0], colA[0], u));
+          ggC = Math.round(lerp(colB[1], colA[1], u));
+          bb = Math.round(lerp(colB[2], colA[2], u));
+        } else {
+          const u = clamp01(lum / 0.72);
+          rr = Math.round(lerp(colC[0], colB[0], u));
+          ggC = Math.round(lerp(colC[1], colB[1], u));
+          bb = Math.round(lerp(colC[2], colB[2], u));
+        }
+        ctx.fillStyle = `rgb(${rr},${ggC},${bb})`;
+        ctx.fillRect(gx - rDot, gy - rDot, rDot * 2, rDot * 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
    * Organic Track-Reactive Pixelized Color Zones / Halftone Clouds ("области с пикселизацией")
    * Soft glowing pink/magenta/cobalt-cyan regions rendered through an ordered Bayer pixel grid
    * so they breathe, drift, and shimmer naturally to the real track FFT — zero bar equalizers!
@@ -1338,7 +1548,7 @@ window.SHKI = (() => {
     bezier, aeBell, aeBellFast, aeBellSoft, smoothstep, bellSin,
     pow2In, pow2Out, pow3In, pow3Out, pow4In, pow4Out, expoOut, backOut, nudgeCurve,
     zFactor, camFloat, applyLayer3D, project3D, resetShadow, roundRectPath, drawCover, drawWipeText,
-    drawDust3D, ruPlural, getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawPixelAuraZones, drawAudioVisualizer,
+    drawDust3D, ruPlural, getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawHalftoneMedal3D, drawPixelAuraZones, drawAudioVisualizer,
     cache, loadAllAssets, registerStage, initDisplay, seek,
   };
 })();

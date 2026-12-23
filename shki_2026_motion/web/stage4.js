@@ -14,7 +14,7 @@
     aeBellSoft, smoothstep,
     pow2In, pow4In, expoOut,
     applyLayer3D, camFloat, roundRectPath, drawCover,
-    getAudio, drawHalftoneStar3D, drawPixelAuraZones, cache
+    getAudio, drawHalftoneStar3D, drawHalftoneMedal3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.DROP1;       // 41.5380s (Bar 24 — DROP 1!)
@@ -217,12 +217,16 @@
       ctx.fillText(st.detail, 0, 122);
       ctx.restore();
 
-      // 5. Tumbling Pinterest Halftone 3D Stars flanking the stat slab!
-      drawHalftoneStar3D(ctx, 215, 215, 96, t, {
-        seed: 1.9 + barIdx, alpha: 0.92, dotStep: 5, audioBoost: aud.bass,
+      // 5. Tumbling 3D Halftone MEDALS (same Bayer dot-matrix style as the stars!) flanking achievements!
+      drawHalftoneMedal3D(ctx, 218, 232, 118, t, {
+        seed: 1.5 + barIdx, rySpeed: 1.15, alpha: 0.96, dotStep: 5, audioBoost: aud.bass,
       });
-      drawHalftoneStar3D(ctx, W - 215, H - 215, 102, t, {
-        seed: 5.7 + barIdx, alpha: 0.92, dotStep: 5, audioBoost: aud.mid,
+      drawHalftoneMedal3D(ctx, W - 218, H - 228, 122, t, {
+        seed: 4.8 + barIdx, rySpeed: -1.08, alpha: 0.96, dotStep: 5, audioBoost: aud.mid,
+      });
+      // Small companion halftone sparkle star on opposite top-right flank
+      drawHalftoneStar3D(ctx, W - 210, 200, 62, t, {
+        seed: 8.3 + barIdx, alpha: 0.86, dotStep: 4, audioBoost: aud.high,
       });
 
       ctx.restore();

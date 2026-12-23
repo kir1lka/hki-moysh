@@ -352,8 +352,10 @@
     const inPix = 1 + 40 * pow2In(1 - uIn);
 
     const finalHit = Math.exp(-Math.max(0, t - T_END) * 4.5) * (t >= T_END ? 1 : 0);
-    // Smooth dark fade-out matching Act 1A's dark fade-in for seamless loop!
-    const endFade = 1 - smoothstep(invLerp(T1 - 0.72, T1, t));
+    // Smooth dark + pixelization dissolve into darkness matching Act 1A's pixel emergence!
+    const uEndOut = invLerp(T1 - 0.70, T1, t);
+    const endFade = 1 - smoothstep(uEndOut);
+    const endPix = 1 + 38 * pow2In(uEndOut);
 
     const fl = camFloat(t, 1.05);
     const cam = {
@@ -452,18 +454,29 @@
 
     const uSub = invLerp(0.18, 0.72, lt);
     if (uSub > 0) {
-      const ruleW = 330 * expoOut(uSub);
-      ctx.strokeStyle = "rgba(255,255,255,0.42)";
-      ctx.lineWidth = 1.25;
+      const eSub = expoOut(uSub);
+      const eyY = -236 + 14 * (1 - eSub);
+      ctx.save();
+      ctx.globalAlpha = smoothstep(uSub);
+      ctx.font = '700 27px "Golos Text", sans-serif';
+      const label = "Г О Р О Д   С Т Р О И Т Е Л Ь";
+      const tw = ctx.measureText(label).width;
+      const ruleLen = 52 * eSub;
+      ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(-ruleW, 272);
-      ctx.lineTo(ruleW, 272);
+      ctx.moveTo(-tw / 2 - 24 - ruleLen, eyY);
+      ctx.lineTo(-tw / 2 - 24, eyY);
+      ctx.moveTo(tw / 2 + 24, eyY);
+      ctx.lineTo(tw / 2 + 24 + ruleLen, eyY);
       ctx.stroke();
 
-      ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 28px "Golos Text", sans-serif';
-      ctx.fillStyle = "rgba(245,242,236,0.95)";
-      ctx.fillText("Город Строитель", 0, 316);
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(label, 0, eyY);
+      resetShadow(ctx);
+      ctx.restore();
     }
     ctx.restore();
 
@@ -473,7 +486,7 @@
     return {
       zoomBlur: uIn < 1 ? 0.055 * (1 - expoOut(uIn)) : 0,
       chroma: (uIn < 1 ? 4.5 * (1 - expoOut(uIn)) : 0) + finalHit * 3.5 + 0.35,
-      pixelate: inPix,
+      pixelate: Math.max(inPix, endPix),
       bloom: 0.34,
       vignette: 0.34,
     };
