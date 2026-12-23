@@ -1,0 +1,282 @@
+{
+  "shki_hall_vr": {
+    "land": "assets/photos/shki_hall_vr.jpg",
+    "card": "assets/photos/shki_hall_vr_card.jpg",
+    "dither": "assets/photos_dither/shki_hall_vr_card_dither.png"
+  },
+  "shki_hall_art": {
+    "land": "assets/photos/shki_hall_art.jpg",
+    "card": "assets/photos/shki_hall_art_card.jpg",
+    "dither": "assets/photos_dither/shki_hall_art_card_dither.png"
+  },
+  "shki_glass": {
+    "land": "assets/photos/shki_glass.jpg",
+    "card": "assets/photos/shki_glass_card.jpg",
+    "dither": "assets/photos_dither/shki_glass_card_dither.png"
+  },
+  "studio_photo": {
+    "land": "assets/photos/studio_photo.jpg",
+    "card": "assets/photos/studio_photo_card.jpg",
+    "dither": "assets/photos_dither/studio_photo_card_dither.png"
+  },
+  "studio_photo2": {
+    "land": "assets/photos/studio_photo2.jpg",
+    "card": "assets/photos/studio_photo2_card.jpg",
+    "dither": "assets/photos_dither/studio_photo2_card_dither.png"
+  },
+  "studio_anim": {
+    "land": "assets/photos/studio_anim.jpg",
+    "card": "assets/photos/studio_anim_card.jpg",
+    "dither": "assets/photos_dither/studio_anim_card_dither.png"
+  },
+  "studio_anim2": {
+    "land": "assets/photos/studio_anim2.jpg",
+    "card": "assets/photos/studio_anim2_card.jpg",
+    "dither": "assets/photos_dither/studio_anim2_card_dither.png"
+  },
+  "studio_design": {
+    "land": "assets/photos/studio_design.jpg",
+    "card": "assets/photos/studio_design_card.jpg",
+    "dither": "assets/photos_dither/studio_design_card_dither.png"
+  },
+  "studio_design2": {
+    "land": "assets/photos/studio_design2.jpg",
+    "card": "assets/photos/studio_design2_card.jpg",
+    "dither": "assets/photos_dither/studio_design2_card_dither.png"
+  },
+  "studio_vr": {
+    "land": "assets/photos/studio_vr.jpg",
+    "card": "assets/photos/studio_vr_card.jpg",
+    "dither": "assets/photos_dither/studio_vr_card_dither.png"
+  },
+  "studio_vr2": {
+    "land": "assets/photos/studio_vr2.jpg",
+    "card": "assets/photos/studio_vr2_card.jpg",
+    "dither": "assets/photos_dither/studio_vr2_card_dither.png"
+  },
+  "studio_sound": {
+    "land": "assets/photos/studio_sound.jpg",
+    "card": "assets/photos/studio_sound_card.jpg",
+    "dither": "assets/photos_dither/studio_sound_card_dither.png"
+  },
+  "studio_music": {
+    "land": "assets/photos/studio_music.jpg",
+    "card": "assets/photos/studio_music_card.jpg",
+    "dither": "assets/photos_dither/studio_music_card_dither.png"
+  },
+  "awards_diploma1": {
+    "land": "assets/photos/awards_diploma1.jpg",
+    "card": "assets/photos/awards_diploma1_card.jpg",
+    "dither": "assets/photos_dither/awards_diploma1_card_dither.png"
+  },
+  "awards_diploma2": {
+    "land": "assets/photos/awards_diploma2.jpg",
+    "card": "assets/photos/awards_diploma2_card.jpg",
+    "dither": "assets/photos_dither/awards_diploma2_card_dither.png"
+  },
+  "awards_diploma3": {
+    "land": "assets/photos/awards_diploma3.jpg",
+    "card": "assets/photos/awards_diploma3_card.jpg",
+    "dither": "assets/photos_dither/awards_diploma3_card_dither.png"
+  },
+  "project_voronets": {
+    "land": "assets/photos/project_voronets.jpg",
+    "card": "assets/photos/project_voronets_card.jpg",
+    "dither": "assets/photos_dither/project_voronets_card_dither.png"
+  },
+  "project_voronets2": {
+    "land": "assets/photos/project_voronets2.jpg",
+    "card": "assets/photos/project_voronets2_card.jpg",
+    "dither": "assets/photos_dither/project_voronets2_card_dither.png"
+  },
+  "project_defense": {
+    "land": "assets/photos/project_defense.jpg",
+    "card": "assets/photos/project_defense_card.jpg",
+    "dither": "assets/photos_dither/project_defense_card_dither.png"
+  },
+  "event_open_doors": {
+    "land": "assets/photos/event_open_doors.jpg",
+    "card": "assets/photos/event_open_doors_card.jpg",
+    "dither": "assets/photos_dither/event_open_doors_card_dither.png"
+  },
+  "event_open_vr": {
+    "land": "assets/photos/event_open_vr.jpg",
+    "card": "assets/photos/event_open_vr_card.jpg",
+    "dither": "assets/photos_dither/event_open_vr_card_dither.png"
+  },
+  "event_vgik": {
+    "land": "assets/photos/event_vgik.jpg",
+    "card": "assets/photos/event_vgik_card.jpg",
+    "dither": "assets/photos_dither/event_vgik_card_dither.png"
+  },
+  "event_vgik_talk": {
+    "land": "assets/photos/event_vgik_talk.jpg",
+    "card": "assets/photos/event_vgik_talk_card.jpg",
+    "dither": "assets/photos_dither/event_vgik_talk_card_dither.png"
+  },
+  "event_chabrets": {
+    "land": "assets/photos/event_chabrets.jpg",
+    "card": "assets/photos/event_chabrets_card.jpg",
+    "dither": "assets/photos_dither/event_chabrets_card_dither.png"
+  },
+  "event_chabrets2": {
+    "land": "assets/photos/event_chabrets2.jpg",
+    "card": "assets/photos/event_chabrets2_card.jpg",
+    "dither": "assets/photos_dither/event_chabrets2_card_dither.png"
+  },
+  "event_alekseevka": {
+    "land": "assets/photos/event_alekseevka.jpg",
+    "card": "assets/photos/event_alekseevka_card.jpg",
+    "dither": "assets/photos_dither/event_alekseevka_card_dither.png"
+  },
+  "event_shag": {
+    "land": "assets/photos/event_shag.jpg",
+    "card": "assets/photos/event_shag_card.jpg",
+    "dither": "assets/photos_dither/event_shag_card_dither.png"
+  },
+  "event_craft": {
+    "land": "assets/photos/event_craft.jpg",
+    "card": "assets/photos/event_craft_card.jpg",
+    "dither": "assets/photos_dither/event_craft_card_dither.png"
+  },
+  "event_ded_moroz": {
+    "land": "assets/photos/event_ded_moroz.jpg",
+    "card": "assets/photos/event_ded_moroz_card.jpg",
+    "dither": "assets/photos_dither/event_ded_moroz_card_dither.png"
+  },
+  "event_marketing": {
+    "land": "assets/photos/event_marketing.jpg",
+    "card": "assets/photos/event_marketing_card.jpg",
+    "dither": "assets/photos_dither/event_marketing_card_dither.png"
+  },
+  "teacher_1": {
+    "land": "assets/photos/teacher_1.jpg",
+    "card": "assets/photos/teacher_1_card.jpg",
+    "dither": "assets/photos_dither/teacher_1_card_dither.png"
+  },
+  "teacher_2": {
+    "land": "assets/photos/teacher_2.jpg",
+    "card": "assets/photos/teacher_2_card.jpg",
+    "dither": "assets/photos_dither/teacher_2_card_dither.png"
+  },
+  "teacher_3": {
+    "land": "assets/photos/teacher_3.jpg",
+    "card": "assets/photos/teacher_3_card.jpg",
+    "dither": "assets/photos_dither/teacher_3_card_dither.png"
+  },
+  "vid_30_kadrov": {
+    "land": "assets/photos/vid_30_kadrov.jpg",
+    "card": "assets/photos/vid_30_kadrov_card.jpg",
+    "dither": "assets/photos_dither/vid_30_kadrov_card_dither.png"
+  },
+  "vid_glazami": {
+    "land": "assets/photos/vid_glazami.jpg",
+    "card": "assets/photos/vid_glazami_card.jpg",
+    "dither": "assets/photos_dither/vid_glazami_card_dither.png"
+  },
+  "site_teacher_anim": {
+    "land": "assets/photos/site_teacher_anim.jpg",
+    "card": "assets/photos/site_teacher_anim_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_anim_card_dither.png"
+  },
+  "site_studio_anim_0": {
+    "land": "assets/photos/site_studio_anim_0.jpg",
+    "card": "assets/photos/site_studio_anim_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_anim_0_card_dither.png"
+  },
+  "site_studio_anim_1": {
+    "land": "assets/photos/site_studio_anim_1.jpg",
+    "card": "assets/photos/site_studio_anim_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_anim_1_card_dither.png"
+  },
+  "site_studio_anim_2": {
+    "land": "assets/photos/site_studio_anim_2.jpg",
+    "card": "assets/photos/site_studio_anim_2_card.jpg",
+    "dither": "assets/photos_dither/site_studio_anim_2_card_dither.png"
+  },
+  "site_teacher_design": {
+    "land": "assets/photos/site_teacher_design.jpg",
+    "card": "assets/photos/site_teacher_design_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_design_card_dither.png"
+  },
+  "site_studio_design_0": {
+    "land": "assets/photos/site_studio_design_0.jpg",
+    "card": "assets/photos/site_studio_design_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_design_0_card_dither.png"
+  },
+  "site_studio_design_1": {
+    "land": "assets/photos/site_studio_design_1.jpg",
+    "card": "assets/photos/site_studio_design_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_design_1_card_dither.png"
+  },
+  "site_teacher_sound": {
+    "land": "assets/photos/site_teacher_sound.jpg",
+    "card": "assets/photos/site_teacher_sound_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_sound_card_dither.png"
+  },
+  "site_studio_sound_0": {
+    "land": "assets/photos/site_studio_sound_0.jpg",
+    "card": "assets/photos/site_studio_sound_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_sound_0_card_dither.png"
+  },
+  "site_studio_sound_1": {
+    "land": "assets/photos/site_studio_sound_1.jpg",
+    "card": "assets/photos/site_studio_sound_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_sound_1_card_dither.png"
+  },
+  "site_studio_sound_2": {
+    "land": "assets/photos/site_studio_sound_2.jpg",
+    "card": "assets/photos/site_studio_sound_2_card.jpg",
+    "dither": "assets/photos_dither/site_studio_sound_2_card_dither.png"
+  },
+  "site_teacher_vr": {
+    "land": "assets/photos/site_teacher_vr.jpg",
+    "card": "assets/photos/site_teacher_vr_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_vr_card_dither.png"
+  },
+  "site_studio_vr_0": {
+    "land": "assets/photos/site_studio_vr_0.jpg",
+    "card": "assets/photos/site_studio_vr_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_vr_0_card_dither.png"
+  },
+  "site_studio_vr_1": {
+    "land": "assets/photos/site_studio_vr_1.jpg",
+    "card": "assets/photos/site_studio_vr_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_vr_1_card_dither.png"
+  },
+  "site_teacher_photo": {
+    "land": "assets/photos/site_teacher_photo.jpg",
+    "card": "assets/photos/site_teacher_photo_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_photo_card_dither.png"
+  },
+  "site_studio_photo_0": {
+    "land": "assets/photos/site_studio_photo_0.jpg",
+    "card": "assets/photos/site_studio_photo_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_photo_0_card_dither.png"
+  },
+  "site_studio_photo_1": {
+    "land": "assets/photos/site_studio_photo_1.jpg",
+    "card": "assets/photos/site_studio_photo_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_photo_1_card_dither.png"
+  },
+  "site_teacher_music": {
+    "land": "assets/photos/site_teacher_music.jpg",
+    "card": "assets/photos/site_teacher_music_card.jpg",
+    "dither": "assets/photos_dither/site_teacher_music_card_dither.png"
+  },
+  "site_studio_music_0": {
+    "land": "assets/photos/site_studio_music_0.jpg",
+    "card": "assets/photos/site_studio_music_0_card.jpg",
+    "dither": "assets/photos_dither/site_studio_music_0_card_dither.png"
+  },
+  "site_studio_music_1": {
+    "land": "assets/photos/site_studio_music_1.jpg",
+    "card": "assets/photos/site_studio_music_1_card.jpg",
+    "dither": "assets/photos_dither/site_studio_music_1_card_dither.png"
+  },
+  "site_studio_music_2": {
+    "land": "assets/photos/site_studio_music_2.jpg",
+    "card": "assets/photos/site_studio_music_2_card.jpg",
+    "dither": "assets/photos_dither/site_studio_music_2_card_dither.png"
+  }
+}

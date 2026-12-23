@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>ШКИ Строитель — Итоги 2026</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #070708; /* Opaque dark stage ground — seam-craft white-flash guard */
+      font-family: "Golos Text", "Bahnschrift", sans-serif;
+    }
+    canvas#stage {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+      background: #070708;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+  </div>
+  <script src="engine.js"></script>
+  <script src="stage1.js"></script>
+  <script src="stage2.js"></script>
+  <script src="stage3.js"></script>
+  <script src="stage4.js"></script>
+  <script src="stage5.js"></script>
+  <script src="stage6.js"></script>
+  <script>
+    window.__READY__ = false;
+    window.seek = (t, sub = 1) => window.SHKI.seek(t, sub);
+    (async () => {
+      window.SHKI.initDisplay(document.getElementById("stage"));
+      await window.SHKI.loadAllAssets();
+      if (document.fonts && document.fonts.ready) {
+        // Explicitly warm Golos Text & JetBrains Mono weights for Cyrillic Canvas drawing
+        await Promise.allSettled([
+          document.fonts.load('800 96px "Golos Text"'),
+          document.fonts.load('700 64px "Golos Text"'),
+          document.fonts.load('500 32px "Golos Text"'),
+          document.fonts.load('600 24px "JetBrains Mono"'),
+          document.fonts.load('400 20px "JetBrains Mono"'),
+        ]);
+        await document.fonts.ready;
+      }
+      window.SHKI.seek(0, 1);
+      window.__READY__ = true;
+    })();
+  </script>
+</body>
+</html>

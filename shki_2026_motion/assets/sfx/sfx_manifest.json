@@ -1,0 +1,66 @@
+{
+  "shutter": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\shutter.wav",
+    "title": "Camera Shutter Click",
+    "creator": "Kodack",
+    "license": "cc0",
+    "duration": 1.444,
+    "peak": 0.8181
+  },
+  "mech_click": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\mech_click.wav",
+    "title": "Car Door Porter Unlocking.wav",
+    "creator": "RutgerMuller",
+    "license": "cc0",
+    "duration": 0.943,
+    "peak": 0.9268
+  },
+  "mouse_click": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\mouse_click.wav",
+    "title": "Mouse click sounds",
+    "creator": "Masgame",
+    "license": "cc0",
+    "duration": 1.0,
+    "peak": 0.8279
+  },
+  "whoosh_soft": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\whoosh_soft.wav",
+    "title": "Day 12 12th July Robinhood76 Enhanced Flyby",
+    "creator": "kwahmah_02",
+    "license": "by",
+    "duration": 2.5,
+    "peak": 1.0078
+  },
+  "sub_impact": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\sub_impact.wav",
+    "title": "Cinematic Boom Impact Warning",
+    "creator": "EminYILDIRIM",
+    "license": "by",
+    "duration": 4.0,
+    "peak": 1.2805
+  },
+  "tactile_thud": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\tactile_thud.wav",
+    "title": "Woodblock.wav",
+    "creator": "kwahmah_02",
+    "license": "by",
+    "duration": 0.055,
+    "peak": 0.9628
+  },
+  "glass_drop": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\glass_drop.wav",
+    "title": "Single Water Drop",
+    "creator": "paespedro",
+    "license": "cc0",
+    "duration": 0.438,
+    "peak": 1.1274
+  },
+  "tape_snap": {
+    "file": "c:\\Users\\PC\\Desktop\\моушн для итоги года в шки\\shki_2026_motion\\assets\\sfx\\tape_snap.wav",
+    "title": "Marantz PDM201 PAUSE (unpowered).wav",
+    "creator": "FreqMan",
+    "license": "by",
+    "duration": 1.098,
+    "peak": 0.2831
+  }
+}

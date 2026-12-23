@@ -1,0 +1,19 @@
+# Large rendered video masters & uncompressed audio intermediates (>100 MB exceeds GitHub limit)
+*.mp4
+*.mov
+*.avi
+*.mkv
+shki_2026_motion/assets/audio/track.wav
+shki_2026_motion/assets/sfx/_raw/
+shki_2026_motion/out/*.wav
+shki_2026_motion/out/milestones/
+
+# Keep small scout & probe JPGs? Keep final v2 probes, ignore noisy temp scout sheets
+shki_2026_motion/scout/
+shki_2026_motion/out/probes/probe_act*.jpg
+
+# Python / OS / Editor
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

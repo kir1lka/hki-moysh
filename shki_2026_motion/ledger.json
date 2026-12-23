@@ -1,0 +1,19 @@
+{
+  "project": "SHKI Stroitel — Year in Review 2026",
+  "fps": 60,
+  "bpm": 139.0,
+  "current_direction": "LEFT",
+  "seams": [
+    { "id": "act1A->act1B", "cut": 3.5524, "technique": "zoom-through Z+", "axis": "z", "dir": 1 },
+    { "id": "act1B->act1C", "cut": 7.0057, "technique": "cut-the-curve LEFT", "axis": "x", "dir": -1 },
+    { "id": "act1C->act1D", "cut": 10.4589, "technique": "inverse-zoom Z-", "axis": "z", "dir": -1 },
+    { "id": "act1->act2",   "cut": 13.9121, "technique": "zoom-through Z+ into Loupe droplet", "axis": "z", "dir": 1 },
+    { "id": "act2->act3",   "cut": 27.7251, "technique": "cut-the-curve LEFT into Strobe/GridDisp", "axis": "x", "dir": -1 },
+    { "id": "act3->act4",   "cut": 41.5380, "technique": "lens-implosion -> DROP burst Z-", "axis": "z", "dir": -1 },
+    { "id": "act4A->act4B", "cut": 48.4445, "technique": "cut-the-curve LEFT into CV-Tracking", "axis": "x", "dir": -1 },
+    { "id": "act4->act5",   "cut": 55.3509, "technique": "cut-the-curve LEFT into 3D Telemetry", "axis": "x", "dir": -1 },
+    { "id": "act5A->act5B", "cut": 62.2574, "technique": "cut-the-curve LEFT into Hover Cursor", "axis": "x", "dir": -1 },
+    { "id": "act5->act6",   "cut": 69.1639, "technique": "cut-the-curve LEFT into Choppy Finale", "axis": "x", "dir": -1 },
+    { "id": "act6A->act6B", "cut": 76.0704, "technique": "inverse-zoom Z- into Loupe Absorb", "axis": "z", "dir": -1 }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "bpm": 139.0,
+  "beat_period": 0.431655,
+  "bar_period": 1.726619,
+  "phase": 0.09915,
+  "drop1_t": 41.538,
+  "sections": {
+    "acapella_intro": [
+      0.0992,
+      13.9121
+    ],
+    "verse_beat1": [
+      13.9121,
+      27.7251
+    ],
+    "buildup_riser": [
+      27.7251,
+      39.8114
+    ],
+    "pre_drop_stillness": [
+      39.8114,
+      41.538
+    ],
+    "drop1_partA": [
+      41.538,
+      55.3509
+    ],
+    "drop1_partB": [
+      55.3509,
+      69.1639
+    ],
+    "choppy_breakdown": [
+      69.1639,
+      82.9768
+    ],
+    "section2_start": 82.9768
+  }
+}

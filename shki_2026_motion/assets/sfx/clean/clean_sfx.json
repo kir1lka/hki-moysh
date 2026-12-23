@@ -1,0 +1,117 @@
+{
+  "shutter": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\shutter.wav",
+    "duration": 0.188,
+    "anchor_offset": 0.008
+  },
+  "mech_click": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\mech_click.wav",
+    "duration": 0.148,
+    "anchor_offset": 0.008
+  },
+  "mouse_click": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\mouse_click.wav",
+    "duration": 0.085,
+    "anchor_offset": 0.005
+  },
+  "tape_snap": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\tape_snap.wav",
+    "duration": 0.158,
+    "anchor_offset": 0.008
+  },
+  "tactile_thud": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\tactile_thud.wav",
+    "duration": 0.055,
+    "anchor_offset": 0.0
+  },
+  "glass_drop": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\glass_drop.wav",
+    "duration": 0.22,
+    "anchor_offset": 0.0
+  },
+  "whoosh_soft": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\whoosh_soft.wav",
+    "duration": 0.56,
+    "anchor_offset": 0.24
+  },
+  "sub_impact": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\sub_impact.wav",
+    "duration": 1.3519,
+    "anchor_offset": 0.0019
+  },
+  "pro_shutter_crisp": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_shutter_crisp.wav",
+    "duration": 0.1876,
+    "anchor_offset": 0.008
+  },
+  "pro_shutter_hard": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_shutter_hard.wav",
+    "duration": 0.248,
+    "anchor_offset": 0.008
+  },
+  "pro_shutter_vint": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_shutter_vint.wav",
+    "duration": 0.288,
+    "anchor_offset": 0.008
+  },
+  "pro_click_select": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_click_select.wav",
+    "duration": 0.145,
+    "anchor_offset": 0.005
+  },
+  "pro_click_double": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_click_double.wav",
+    "duration": 0.266,
+    "anchor_offset": 0.006
+  },
+  "pro_tech_select": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_tech_select.wav",
+    "duration": 0.2217,
+    "anchor_offset": 0.0017
+  },
+  "pro_wood_hit": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_wood_hit.wav",
+    "duration": 0.256,
+    "anchor_offset": 0.006
+  },
+  "pro_impact_deep": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_impact_deep.wav",
+    "duration": 1.83,
+    "anchor_offset": 0.38
+  },
+  "pro_impact_big": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_impact_big.wav",
+    "duration": 1.515,
+    "anchor_offset": 0.015
+  },
+  "pro_whoosh_fast": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_whoosh_fast.wav",
+    "duration": 0.4676,
+    "anchor_offset": 0.22
+  },
+  "pro_sweep_small": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_sweep_small.wav",
+    "duration": 0.42,
+    "anchor_offset": 0.16
+  },
+  "pro_whoosh_air": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_whoosh_air.wav",
+    "duration": 0.52,
+    "anchor_offset": 0.2
+  },
+  "pro_whoosh_arrow": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_whoosh_arrow.wav",
+    "duration": 0.39,
+    "anchor_offset": 0.15
+  },
+  "pro_glitch_elec": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_glitch_elec.wav",
+    "duration": 0.248,
+    "anchor_offset": 0.008
+  },
+  "pro_glitch_static": {
+    "file": "c:\\Users\\PC\\Desktop\\\u043c\u043e\u0443\u0448\u043d \u0434\u043b\u044f \u0438\u0442\u043e\u0433\u0438 \u0433\u043e\u0434\u0430 \u0432 \u0448\u043a\u0438\\shki_2026_motion\\assets\\sfx\\clean\\pro_glitch_static.wav",
+    "duration": 0.268,
+    "anchor_offset": 0.008
+  }
+}
