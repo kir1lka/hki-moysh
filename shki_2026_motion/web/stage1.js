@@ -290,34 +290,40 @@
       ctx.restore();
     }
 
-    // Editorial eyebrow lockup ABOVE "ШКОЛА" — clean cinema title balance, never clashes with ring bottom!
+    ctx.restore();
+
+    // Variant C lockup cleanly anchored in BOTTOM-LEFT (keeps 3D SHKI ring & center 100% pure!)
     const uSub = invLerp(barT(1) - 0.55, barT(1) + 0.05, t);
     if (uSub > 0) {
       const eSub = expoOut(uSub);
-      const eyY = -236 + 14 * (1 - eSub);
+      const sx = 92;
+      const sy = H - 84 + 22 * (1 - eSub);
       ctx.save();
       ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 32px "Golos Text", sans-serif';
-      const label = "ГОРОД СТРОИТЕЛЬ";
-      const tw = ctx.measureText(label).width;
-      const ruleLen = 52 * eSub;
-      ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(-tw / 2 - 24 - ruleLen, eyY);
-      ctx.lineTo(-tw / 2 - 24, eyY);
-      ctx.moveTo(tw / 2 + 24, eyY);
-      ctx.lineTo(tw / 2 + 24 + ruleLen, eyY);
-      ctx.stroke();
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.88)";
+      ctx.shadowBlur = 22;
 
-      ctx.shadowColor = "rgba(0,0,0,0.85)";
-      ctx.shadowBlur = 18;
+      ctx.font = 'italic 400 58px "Times New Roman", "Georgia", serif';
+      const cityTxt = "г. Строитель";
+      const cityW = ctx.measureText(cityTxt).width;
+      ctx.fillStyle = "#F5F2EC";
+      ctx.textAlign = "left";
+      ctx.fillText(cityTxt, sx, sy);
+
+      const bx = sx + cityW + 26;
+      const bw = 160, bh = 58;
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(label, 0, eyY);
+      roundRectPath(ctx, bx, sy - bh / 2, bw, bh, 10);
+      ctx.fill();
       resetShadow(ctx);
+
+      ctx.font = '800 40px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.fillStyle = "#07070A";
+      ctx.textAlign = "center";
+      ctx.fillText("2026", bx + bw / 2, sy + 2);
       ctx.restore();
     }
-    ctx.restore();
 
     drawDust3D(ctx, cam, t, "245,240,232", 0.75);
     ctx.restore();

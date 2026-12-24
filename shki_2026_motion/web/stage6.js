@@ -208,11 +208,22 @@
   // =========================================================================
   // 6B-1: 76.070s – 79.524s — Smooth 3D Cinema Wall of Real Kids & Events!
   // =========================================================================
-  // 12 BEST CLEAN REAL PRESENTATION PHOTOS & RENDERS IN THE 3D CINEMA WALL (ZERO baked-in slide ribbons!)
-  const WALL_KEYS = [
-    "pptx_bely_gorod", "pptx_diploma_kid1", "pptx_vr_headsets", "pptx_ai_smolensk",
-    "pptx_hall_crowd", "pptx_anim_space",   "pptx_syazd_ekb",   "pptx_vgik_exchange",
-    "pptx_sergey_cert","pptx_3d_city",      "pptx_team_award",  "pptx_3d_shki",
+  // 14 ORGANICALLY SCATTERED, VARIED-SIZE 3D PHOTO CARDS FROM THE PRESENTATION (NO rigid 4x3 grid!)
+  const WALL_CARDS = [
+    { key: "pptx_bely_gorod",    x: -760, y: -330, z:  110, w: 430, h: 270, tilt: -0.11, trig: 0.04 },
+    { key: "pptx_vr_headsets",   x: -185, y: -365, z:  -45, w: 410, h: 260, tilt:  0.06, trig: 0.14 },
+    { key: "pptx_ai_smolensk",   x:  340, y: -335, z:   85, w: 345, h: 310, tilt: -0.08, trig: 0.28 },
+    { key: "pptx_syazd_ekb",     x:  785, y: -295, z:  -20, w: 420, h: 275, tilt:  0.12, trig: 0.36 },
+    { key: "pptx_hall_crowd",    x: -825, y:   15, z:  -80, w: 445, h: 275, tilt:  0.09, trig: 0.12 },
+    { key: "pptx_vgik_exchange", x:  795, y:   45, z:   95, w: 435, h: 270, tilt: -0.10, trig: 0.42 },
+    { key: "pptx_sergey_cert",   x: -735, y:  345, z:   70, w: 340, h: 325, tilt: -0.09, trig: 0.22 },
+    { key: "pptx_3d_city",       x: -240, y:  360, z:  -65, w: 430, h: 260, tilt:  0.07, trig: 0.32 },
+    { key: "pptx_team_award",    x:  285, y:  340, z:  115, w: 440, h: 275, tilt: -0.06, trig: 0.46 },
+    { key: "pptx_3d_shki",       x:  765, y:  345, z:   30, w: 425, h: 265, tilt:  0.11, trig: 0.56 },
+    { key: "pptx_anim_space",    x: -445, y: -150, z: -140, w: 390, h: 245, tilt:  0.05, trig: 0.18 },
+    { key: "pptx_city_event",    x:  465, y: -125, z: -130, w: 400, h: 250, tilt: -0.07, trig: 0.38 },
+    { key: "pptx_diploma_kid2",  x: -435, y:  185, z: -115, w: 395, h: 245, tilt: -0.08, trig: 0.26 },
+    { key: "pptx_yandex_pano",   x:  445, y:  175, z: -105, w: 410, h: 250, tilt:  0.08, trig: 0.50 },
   ];
   const WALL_ACCENTS = ["#FF5E7E", "#FFD43B", "#0047FF", "#4BE87A", "#38C8FF", "#FF9F1C"];
 
@@ -235,14 +246,14 @@
     const cam = {
       x: (lerp(-70, 50, aeBellSoft(uAll)) + fl.dx) * (1 - coll),
       y: (lerp(18, -14, aeBellSoft(uAll)) + fl.dy) * (1 - coll),
-      zoom: logLerp(1.04, 0.80, aeBellSoft(uAll)) * fl.dZoom * inScale * lerp(1.0, 1.38, coll),
+      zoom: logLerp(1.02, 0.82, aeBellSoft(uAll)) * fl.dZoom * inScale * lerp(1.0, 1.38, coll),
       roll: (lerp(-0.018, 0.016, aeBellSoft(uAll)) + fl.dRoll) * (1 - coll),
     };
 
     ctx.fillStyle = "#050507";
     ctx.fillRect(0, 0, W, H);
 
-    // Glowing Pink/Magenta & Cobalt Bayer-Pixelated Aura Zones behind the 3D wall!
+    // Glowing Pink/Magenta & Cobalt Bayer-Pixelated Aura Zones behind scattered 3D cards!
     drawPixelAuraZones(ctx, cam, t, {
       alpha: 0.78 * (1 - coll * 0.6),
       cell: 18,
@@ -255,59 +266,61 @@
       seed: 5.4, alpha: 0.82 * (1 - coll), dotStep: 4, audioBoost: aud.mid,
     });
 
-    const cols = 4, rows = 3;
-    const cw = 430, ch = 285, gx = 468, gy = 322;
     const step10 = Math.floor(t * 10);
+    // Sort back-to-front by z so deeper scattered photos layer naturally behind foreground photos!
+    const sortedCards = WALL_CARDS.map((card, idx) => ({ ...card, idx })).sort((a, b) => a.z - b.z);
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const idx = r * cols + c;
-        const baseX = (c - 1.5) * gx;
-        const baseY = (r - 1.0) * gy;
-        const dist = Math.hypot(baseX / 800, baseY / 450);
-        const wx = lerp(baseX, 0, coll * 0.90);
-        const wy = lerp(baseY, 0, coll * 0.90);
-        const wz = lerp(-80 + dist * dist * 160, 120, coll);
-        const cardScale = lerp(1.0, 0.18, coll);
-        const tilt = (baseX / 1000) * -0.09 * (1 - coll);
+    for (const card of sortedCards) {
+      const idx = card.idx;
+      const driftX = Math.sin(t * 1.15 + idx * 1.9) * 14;
+      const driftY = Math.cos(t * 1.05 + idx * 1.5) * 11;
+      const wx = lerp(card.x + driftX, 0, coll * 0.90);
+      const wy = lerp(card.y + driftY, 0, coll * 0.90);
+      const wz = lerp(card.z, 120, coll);
+      const cardScale = lerp(1.0, 0.18, coll);
+      const tilt = (card.tilt + Math.sin(t * 0.9 + idx) * 0.018) * (1 - coll);
+      const cw = card.w, ch = card.h;
 
-        const cardTrigger = (c * 0.14 + r * 0.16);
-        const isPixelized = uPixelWave > cardTrigger;
+      const isPixelized = uPixelWave > card.trig;
 
-        ctx.save();
-        applyLayer3D(ctx, cam, wx, wy, wz);
-        ctx.rotate(tilt);
-        ctx.scale(cardScale, cardScale);
-        ctx.globalAlpha = 1 - coll * 0.82;
+      ctx.save();
+      applyLayer3D(ctx, cam, wx, wy, wz);
+      ctx.rotate(tilt);
+      ctx.scale(cardScale, cardScale);
+      ctx.globalAlpha = 1 - coll * 0.82;
 
-        ctx.save();
-        roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 12);
-        ctx.fillStyle = "#0d0d11";
-        ctx.fill();
-        ctx.clip();
+      // Crisp dark shadow under layered scattered photo cards
+      ctx.fillStyle = "rgba(0,0,0,0.62)";
+      roundRectPath(ctx, -cw / 2 + 8, -ch / 2 + 12, cw, ch, 14);
+      ctx.fill();
 
-        if (!isPixelized) {
-          const img = cache.images[WALL_KEYS[idx]];
-          if (img) drawCover(ctx, img, -cw / 2, -ch / 2, cw, ch, 1.05, 0, 0);
-        } else {
-          const mc = 10, mr = 7;
-          const tw = cw / mc, th = ch / mr;
-          for (let my = 0; my < mr; my++) {
-            for (let mx = 0; mx < mc; mx++) {
-              const h = hash1(idx * 97 + mx * 31 + my * 17 + step10 * 13);
-              ctx.fillStyle = MONDRIAN[Math.floor(h * MONDRIAN.length)];
-              ctx.fillRect(-cw / 2 + mx * tw + 2, -ch / 2 + my * th + 2, tw - 4, th - 4);
-            }
+      ctx.save();
+      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 14);
+      ctx.fillStyle = "#0d0d11";
+      ctx.fill();
+      ctx.clip();
+
+      if (!isPixelized) {
+        const img = cache.images[card.key];
+        if (img) drawCover(ctx, img, -cw / 2, -ch / 2, cw, ch, 1.05, 0, -0.04);
+      } else {
+        const mc = 10, mr = 7;
+        const tw = cw / mc, th = ch / mr;
+        for (let my = 0; my < mr; my++) {
+          for (let mx = 0; mx < mc; mx++) {
+            const h = hash1(idx * 97 + mx * 31 + my * 17 + step10 * 13);
+            ctx.fillStyle = MONDRIAN[Math.floor(h * MONDRIAN.length)];
+            ctx.fillRect(-cw / 2 + mx * tw + 2, -ch / 2 + my * th + 2, tw - 4, th - 4);
           }
         }
-        ctx.restore();
-
-        ctx.strokeStyle = isPixelized ? "#FFFFFF" : WALL_ACCENTS[idx % WALL_ACCENTS.length];
-        ctx.lineWidth = isPixelized ? 2.2 : 1.6;
-        roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 12);
-        ctx.stroke();
-        ctx.restore();
       }
+      ctx.restore();
+
+      ctx.strokeStyle = isPixelized ? "#FFFFFF" : WALL_ACCENTS[idx % WALL_ACCENTS.length];
+      ctx.lineWidth = isPixelized ? 2.2 : 1.8;
+      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 14);
+      ctx.stroke();
+      ctx.restore();
     }
 
     if (uCollapse < 0.7) {
@@ -454,33 +467,40 @@
     ctx.fillText("ИНДУСТРИЙ", 0, 102);
     resetShadow(ctx);
 
+    ctx.restore();
+
+    // Exact Loop-Matched Variant C lockup cleanly anchored in BOTTOM-LEFT!
     const uSub = invLerp(0.18, 0.72, lt);
     if (uSub > 0) {
       const eSub = expoOut(uSub);
-      const eyY = -236 + 14 * (1 - eSub);
+      const sx = 92;
+      const sy = H - 84 + 22 * (1 - eSub);
       ctx.save();
       ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 32px "Golos Text", sans-serif';
-      const label = "ГОРОД СТРОИТЕЛЬ";
-      const tw = ctx.measureText(label).width;
-      const ruleLen = 52 * eSub;
-      ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(-tw / 2 - 24 - ruleLen, eyY);
-      ctx.lineTo(-tw / 2 - 24, eyY);
-      ctx.moveTo(tw / 2 + 24, eyY);
-      ctx.lineTo(tw / 2 + 24 + ruleLen, eyY);
-      ctx.stroke();
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.88)";
+      ctx.shadowBlur = 22;
 
-      ctx.shadowColor = "rgba(0,0,0,0.85)";
-      ctx.shadowBlur = 18;
+      ctx.font = 'italic 400 58px "Times New Roman", "Georgia", serif';
+      const cityTxt = "г. Строитель";
+      const cityW = ctx.measureText(cityTxt).width;
+      ctx.fillStyle = "#F5F2EC";
+      ctx.textAlign = "left";
+      ctx.fillText(cityTxt, sx, sy);
+
+      const bx = sx + cityW + 26;
+      const bw = 160, bh = 58;
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(label, 0, eyY);
+      roundRectPath(ctx, bx, sy - bh / 2, bw, bh, 10);
+      ctx.fill();
       resetShadow(ctx);
+
+      ctx.font = '800 40px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.fillStyle = "#07070A";
+      ctx.textAlign = "center";
+      ctx.fillText("2026", bx + bw / 2, sy + 2);
       ctx.restore();
     }
-    ctx.restore();
 
     drawDust3D(ctx, cam, t, "245,240,232", 0.75);
     ctx.restore();

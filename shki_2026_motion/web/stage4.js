@@ -121,16 +121,16 @@
         ctx.restore();
       }
 
-      // 2.5 Subtle Pink/Magenta & Cyan Bayer-Pixelated Aura Zones glowing at the cobalt periphery!
+      // 2.5 LUSH Hot-Pink / Magenta Bayer-Pixelated Aura Clouds wrapping around ALL 4 corner 3D elements!
       drawPixelAuraZones(ctx, cam, t, {
-        alpha: 0.68,
-        cell: 18,
-        worldZ: -120,
+        alpha: 0.94,
+        cell: 16,
+        worldZ: -110,
         zones: [
-          { x: -740, y: -330, r: 420, col: [255, 58, 152], spd: 0.48, ph: 0.3 + barIdx },
-          { x:  750, y:  330, r: 440, col: [255, 58, 152], spd: 0.42, ph: 2.1 + barIdx },
-          { x:  720, y: -310, r: 360, col: [92, 232, 245], spd: 0.52, ph: 3.9 + barIdx },
-          { x: -720, y:  320, r: 360, col: [92, 232, 245], spd: 0.44, ph: 5.2 + barIdx },
+          { x: -755, y: -325, r: 540, col: [255, 36, 152], spd: 0.44, ph: 0.3 + barIdx },
+          { x:  755, y:  325, r: 560, col: [255, 36, 152], spd: 0.40, ph: 2.1 + barIdx },
+          { x:  745, y: -325, r: 490, col: [248, 52, 174], spd: 0.48, ph: 3.9 + barIdx },
+          { x: -745, y:  325, r: 490, col: [248, 52, 174], spd: 0.42, ph: 5.2 + barIdx },
         ],
       });
 
@@ -218,7 +218,27 @@
       ctx.fillText(st.detail, 0, 128);
       ctx.restore();
 
-      // 5. Refined 4-corner 3D accents (LEFT Medal, RIGHT Trophy Cup, opposite corners Stars — compact & clean!)
+      // 5. Lush Pink/Magenta Halos + Refined 4-corner 3D accents (LEFT Medal, RIGHT Trophy Cup, diagonal Stars!)
+      const pinkHalos = [
+        [196, 222, 290],
+        [W - 196, H - 220, 300],
+        [W - 205, 205, 250],
+        [205, H - 205, 250],
+      ];
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const [hx, hy, hr] of pinkHalos) {
+        const pg = ctx.createRadialGradient(hx, hy, hr * 0.08, hx, hy, hr * (1 + aud.bass * 0.12));
+        pg.addColorStop(0.0, "rgba(255, 42, 158, 0.58)");
+        pg.addColorStop(0.48, "rgba(235, 32, 142, 0.28)");
+        pg.addColorStop(1.0, "rgba(235, 32, 142, 0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(hx, hy, hr * (1 + aud.bass * 0.12), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
       drawHalftoneMedal3D(ctx, 196, 222, 86, t, {
         seed: 1.5 + barIdx, rySpeed: 1.05, alpha: 0.94, dotStep: 4, audioBoost: aud.bass,
       });
