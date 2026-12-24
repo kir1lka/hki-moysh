@@ -30,13 +30,12 @@
   // =========================================================================
   // 5A: 48.444s – 58.804s (10.36s) — PIN 5: BIG CLOSE-UP LEFT-TO-RIGHT КОЛЛАБОРАЦИИ!
   // =========================================================================
-  // Much larger, wider-spaced plates so camera frames each one HUGE & CLOSE UP as it glides L -> R!
-  // Replaced empty hall shki_hall_vr -> live packed SHKI amphitheater event_open_doors!
+  // 4 HUGE CLOSE-UP PLATES FROM OFFICIAL COLLEGIUM PRESENTATION (~2.59s PER PLATE — SUPER READABLE!)
   const SCAN_PLATES = [
-    { key: "event_open_doors", x: -950, y: -55, z: 20,  w: 940, h: 590, city: "ШКИ СТРОИТЕЛЬ",          sub: "Точка притяжения округа" },
-    { key: "event_vgik_talk",  x: 50,   y: -65, z: 45,  w: 960, h: 600, city: "ВГИК И СИРИУС",          sub: "Мастера ВГИК и Алгоритм Успеха" },
-    { key: "event_alekseevka", x: 1050, y: -45, z: 25,  w: 940, h: 590, city: "МОСКВА И ЕКАТЕРИНБУРГ",  sub: "Детский форум и съезд 95 школ РФ" },
-    { key: "studio_vr",        x: 2050, y: -55, z: 40,  w: 960, h: 600, city: "КОНКУРС «RE:ГИОН»",      sub: "Свой всероссийский конкурс ШКИ" },
+    { key: "pptx_bely_gorod",    x: -950, y: -62, z: 20,  w: 960, h: 590, city: "ИГРА «БЕЛЫЙ ГОРОД»",    sub: "ТОП-10 из 500+ на М.Арт и грант 419 018 ₽" },
+    { key: "pptx_vr_headsets",   x: 50,   y: -70, z: 45,  w: 960, h: 600, city: "VR 360° И 3D ГОРОДА",   sub: "Панорамы округа для VR и Яндекс Карты" },
+    { key: "pptx_vgik_exchange", x: 1050, y: -52, z: 25,  w: 960, h: 590, city: "МОСКВА И СТАРЫЙ ОСКОЛ", sub: "Детский форум, Алгоритм успеха и Культурный знак" },
+    { key: "pptx_syazd_ekb",     x: 2050, y: -62, z: 40,  w: 960, h: 600, city: "ЕКАТЕРИНБУРГ И ВГИК",   sub: "IV Всероссийский съезд ШКИ и обмен опытом" },
   ];
 
   const TRACK_PTS = [];
@@ -138,13 +137,7 @@
       ],
     });
 
-    // Tumbling 3D halftone sparkles in deep background flanks
-    drawHalftoneStar3D(ctx, 145, 165, 76, t, {
-      seed: 3.3, alpha: 0.80, dotStep: 5, audioBoost: aud.bass,
-    });
-    drawHalftoneStar3D(ctx, W - 150, 175, 68, t, {
-      seed: 7.9, alpha: 0.76, dotStep: 5, audioBoost: aud.mid,
-    });
+    // Clean dark backdrop without corner stars so Pin 5 reticles & plates stand out cleanly
 
     // 1. Huge Close-Up 3D Gaussian-Splat Plates
     for (let i = 0; i < SCAN_PLATES.length; i++) {
@@ -210,37 +203,37 @@
       }
     }
 
-    // BIG, CRISP, READABLE Collaboration Labels directly under each close-up plate!
+    // BIG, CRISP, READABLE Project & Collaboration Labels directly under each close-up plate!
     for (let i = 0; i < SCAN_PLATES.length; i++) {
       const pl = SCAN_PLATES[i];
       const p = projPlates[i];
-      if (p.x < -380 || p.x > W + 380) continue;
+      if (p.x < -440 || p.x > W + 440) continue;
       // Smooth proximity focus boost when plate is near screen center!
       const focus = clamp01(1 - Math.abs(p.x - W / 2) / 680);
       ctx.save();
       ctx.globalAlpha = lerp(0.50, 1.0, focus);
-      const boxY = p.y + 255 * p.scale;
-      ctx.fillStyle = "rgba(0,0,0,0.90)";
+      const boxY = p.y + 248 * p.scale;
+      ctx.fillStyle = "rgba(0,0,0,0.92)";
       ctx.strokeStyle = "#1B56C9";
-      ctx.lineWidth = 2.2;
-      roundRectPath(ctx, p.x - 270, boxY - 46, 540, 96, 10);
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, p.x - 360, boxY - 54, 720, 114, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = '800 32px "Golos Text", sans-serif';
+      ctx.font = '800 42px "Golos Text", sans-serif';
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(pl.city, p.x, boxY - 12);
+      ctx.fillText(pl.city, p.x, boxY - 14);
 
-      ctx.font = '500 20px "Golos Text", sans-serif';
+      ctx.font = '600 26px "Golos Text", sans-serif';
       ctx.fillStyle = "#8BB8FF";
-      ctx.fillText(pl.sub, p.x, boxY + 24);
+      ctx.fillText(pl.sub, p.x, boxY + 30);
       ctx.restore();
     }
     ctx.restore();
 
-    // 4. ULTRA-CLEAN BOTTOM LABEL: ONLY "КОЛЛАБОРАЦИИ" (User photo 5 feedback — ZERO side/extra text!)
+    // 4. ULTRA-CLEAN ENLARGED BOTTOM LABEL (ZERO side/extra text!)
     const fg = ctx.createLinearGradient(0, H - 175, 0, H);
     fg.addColorStop(0, "rgba(0,0,0,0)");
     fg.addColorStop(0.55, "rgba(0,0,0,0.86)");
@@ -251,9 +244,9 @@
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '800 58px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = '800 72px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText("КОЛЛАБОРАЦИИ", W / 2, H - 72);
+    ctx.fillText("ПРОЕКТЫ И КОЛЛАБОРАЦИИ", W / 2, H - 72);
     ctx.restore();
 
     ctx.restore();
@@ -275,13 +268,14 @@
   //   - HUGE centered teacher ФИО (64px) + clean studio name below!
   //   - Ultra-soft wide continuous background wash (ZERO jumping ball!)
   // =========================================================================
+  // All 6 SHKI Mentors enriched with their real 2026 Collegium Presentation achievements!
   const TEAM = [
-    { key: "site_teacher_photo",  name: "Никита Польшин",   studio: "Фото и видеопроизводство",     rgb: [176, 124, 255] },
-    { key: "site_teacher_anim",   name: "Николай Солдатов", studio: "Анимация и 3D графика",        rgb: [255, 160, 40]  },
-    { key: "site_teacher_design", name: "Дарья Кирьянова",  studio: "Дизайн",                       rgb: [56, 200, 255]  },
-    { key: "site_teacher_vr",     name: "Кирилл Блинов",    studio: "VR и AR технологии",           rgb: [255, 108, 160] },
-    { key: "site_teacher_sound",  name: "Никита Блинов",    studio: "Звукорежиссура",               rgb: [75, 232, 122]  },
-    { key: "site_teacher_music",  name: "Александр Спицын", studio: "Электронная музыка",           rgb: [255, 212, 60]  },
+    { key: "site_teacher_photo",  name: "Никита Польшин",   studio: "Фото и видеопроизводство", win: "Грант Росмолодёжи 821 280 ₽ и Большая перемена", rgb: [176, 124, 255] },
+    { key: "site_teacher_anim",   name: "Николай Солдатов", studio: "Анимация и 3D графика",    win: "Мультфильмы о космосе и 3D-модели города",        rgb: [255, 160, 40]  },
+    { key: "site_teacher_design", name: "Дарья Кирьянова",  studio: "Дизайн",                   win: "Дипломы I и III степени «Смоленск 2126»",         rgb: [56, 200, 255]  },
+    { key: "site_teacher_vr",     name: "Кирилл Блинов",    studio: "VR и AR технологии",       win: "Панорамы 360° для VR и диплом «Код памяти»",      rgb: [255, 108, 160] },
+    { key: "site_teacher_sound",  name: "Никита Блинов",    studio: "Звукорежиссура",           win: "Проект в ПФКИ «Музконтент» и Алгоритм успеха",    rgb: [75, 232, 122]  },
+    { key: "site_teacher_music",  name: "Александр Спицын", studio: "Электронная музыка",       win: "Музыкальные проекты и лауреаты конкурсов РФ",     rgb: [255, 212, 60]  },
   ];
 
   function drawOversizedCursor(ctx, x, y, scale, clickRipple, accent) {
@@ -341,7 +335,7 @@
     const exitPix = 1 + 38 * pow2In(uExit);
 
     const cardBaseX = (i) => lerp(285, 1635, i / 5);
-    const cardBaseY = (i) => 415 + Math.pow((i - 2.5) / 2.5, 2) * 44;
+    const cardBaseY = (i) => 382 + Math.pow((i - 2.5) / 2.5, 2) * 40;
     const cardBaseRot = (i) => ((i - 2.5) / 2.5) * 0.075;
 
     // 1.56s per mentor across 6 mentors (9.36s total, smooth entry 0.55s + smooth exit 0.45s!)
@@ -442,13 +436,7 @@
       ],
     });
 
-    // Subtle tumbling halftone 3D stars in upper/lower flanks
-    drawHalftoneStar3D(ctx, 135, 148, 66, t, {
-      seed: 4.1, alpha: 0.78, dotStep: 4, audioBoost: aud.bass,
-    });
-    drawHalftoneStar3D(ctx, W - 140, H - 155, 72, t, {
-      seed: 9.2, alpha: 0.78, dotStep: 4, audioBoost: aud.mid,
-    });
+    // Clean gallery framing — ZERO distracting edge stars in 5B!
 
     // Gentle floating 3D drift applied to mentor fan + cursor so nothing sits stiffly static!
     ctx.save();
@@ -525,15 +513,20 @@
 
       ctx.save();
       ctx.globalAlpha = textAlpha;
-      // Huge 68px teacher ФИО centered below cards!
-      ctx.font = '800 68px "Golos Text", "Bahnschrift", sans-serif';
+      // Huge 76px teacher ФИО centered below cards!
+      ctx.font = '800 76px "Golos Text", "Bahnschrift", sans-serif';
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(m.name, W / 2, H - 156 + dy);
+      ctx.fillText(m.name, W / 2, H - 196 + dy);
 
       // Clean studio title right underneath (ZERO dots, ZERO slashes!)
-      ctx.font = '600 32px "Golos Text", sans-serif';
+      ctx.font = '700 36px "Golos Text", sans-serif';
       ctx.fillStyle = mCol;
-      ctx.fillText(m.studio, W / 2, H - 86 + dy);
+      ctx.fillText(m.studio, W / 2, H - 122 + dy);
+
+      // Real 2026 Collegium presentation achievement highlight
+      ctx.font = '600 28px "Golos Text", sans-serif';
+      ctx.fillStyle = "rgba(242, 245, 252, 0.92)";
+      ctx.fillText(m.win, W / 2, H - 68 + dy);
       ctx.restore();
     }
     ctx.restore();

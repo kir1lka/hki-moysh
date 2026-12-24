@@ -14,36 +14,37 @@
     aeBellSoft, smoothstep,
     pow2In, pow4In, expoOut,
     applyLayer3D, camFloat, roundRectPath, drawCover,
-    getAudio, drawHalftoneStar3D, drawHalftoneMedal3D, drawPixelAuraZones, cache
+    getAudio, drawHalftoneStar3D, drawHalftoneMedal3D, drawHalftoneTrophy3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.DROP1;       // 41.5380s (Bar 24 — DROP 1!)
   const T1 = T.ACT5A;       // 48.4445s (Bar 28 — Silky Pixel Transition into КОЛЛАБОРАЦИИ!)
 
+  // EXACT OFFICIAL 2026 COLLEGIUM PRESENTATION DATA & PHOTOS (16.12.2026)
   const STATS = [
     {
-      num: "1 221 280 ₽",
+      num: "1 240 298 ₽",
       label: "ГРАНТЫ И ПРЕМИИ 2026",
-      detail: "Росмолодёжь 821 280 ₽ и М.Арт 400 000 ₽",
-      photo: "event_open_doors"
+      detail: "Росмолодёжь 821 280 ₽ и М.Арт 419 018 ₽",
+      photo: "pptx_bely_gorod"
     },
     {
-      num: "6 ДИПЛОМОВ",
-      label: "ВСЕРОССИЙСКИЙ «НЕЙРОКОД»",
-      detail: "Союз дизайнеров России, выставка в Смоленске",
-      photo: "awards_diploma1"
+      num: "66% ПОБЕД",
+      label: "65 УЧАСТИЙ В КОНКУРСАХ",
+      detail: "Мастер звука, ВеснуШКИ, Код искусства",
+      photo: "pptx_diploma_kid1"
     },
     {
-      num: "ТОП-10 ИЗ 500+",
-      label: "ИГРА «БЕЛЫЙ ГОРОД»",
-      detail: "Сергей Хованов, лауреат М.Арт, тираж 100 экземпляров",
-      photo: "studio_design2"
+      num: "242 СТУДИЙЦА",
+      label: "110 МЕРОПРИЯТИЙ И 100+ ЭКСКУРСИЙ",
+      detail: "388 билетов по Пушкинской карте",
+      photo: "pptx_hall_crowd"
     },
     {
-      num: "15+ ПОБЕД РФ",
-      label: "ВСЕРОССИЙСКИЕ КОНКУРСЫ",
-      detail: "Мастера звука, ВеснуШКИ, Сделано нами, Культурный знак",
-      photo: "awards_diploma3"
+      num: "6 ДИПЛОМОВ РФ",
+      label: "ИСКУССТВО ИНТЕЛЛЕКТА",
+      detail: "Выставка «Смоленск 2126» и «Нейрокод»",
+      photo: "pptx_ai_smolensk"
     },
   ];
 
@@ -76,8 +77,8 @@
       const barU = barTLocal / BAR;
       const st = STATS[barIdx];
 
-      const cutInPix  = barIdx > 0 ? (1 + 28 * pow2In(clamp01(1 - barTLocal / 0.24))) : 1;
-      const cutOutPix = barIdx < 3 ? (1 + 28 * pow2In(clamp01((barTLocal - (BAR - 0.22)) / 0.22))) : 1;
+      const cutInPix  = barIdx > 0 ? (1 + 26 * pow2In(clamp01(1 - barTLocal / 0.18))) : 1;
+      const cutOutPix = barIdx < 3 ? (1 + 26 * pow2In(clamp01((barTLocal - (BAR - 0.18)) / 0.18))) : 1;
 
       // Floating 3D camera drift for rich depth parallax!
       const fl = camFloat(t, 0.95);
@@ -180,53 +181,55 @@
       }
       ctx.restore();
 
-      // 4. Clean Architectural Black Swiss Stat Slab floating in 3D parallax!
-      const uCard = clamp01(barTLocal / 0.24);
-      const cardScale = lerp(1.10, 1.0, expoOut(uCard)) * (1 + kick * 0.012);
-      const slabW = 1280;
-      const slabH = 380;
+      // 4. Clean Architectural Black Swiss Stat Slab floating in 3D parallax (ENLARGED for fast effortless reading!)
+      const uCard = clamp01(barTLocal / 0.22);
+      const cardScale = lerp(1.08, 1.0, expoOut(uCard)) * (1 + kick * 0.012);
+      const slabW = 1380;
+      const slabH = 416;
 
       ctx.save();
       applyLayer3D(ctx, cam, 0, 0, 38);
       ctx.scale(cardScale, cardScale);
 
       ctx.fillStyle = "rgba(0,0,0,0.48)";
-      roundRectPath(ctx, -slabW / 2 + 16, -slabH / 2 + 16, slabW, slabH, 14);
+      roundRectPath(ctx, -slabW / 2 + 16, -slabH / 2 + 16, slabW, slabH, 16);
       ctx.fill();
 
       ctx.fillStyle = "rgba(6,6,10,0.95)";
-      roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
+      roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 16);
       ctx.fill();
       ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2.5;
-      roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
+      ctx.lineWidth = 2.6;
+      roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 16);
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = '800 132px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.font = '800 136px "Golos Text", "Bahnschrift", sans-serif';
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(st.num, 0, -42);
+      ctx.fillText(st.num, 0, -54);
 
-      ctx.font = '800 34px "Golos Text", sans-serif';
+      ctx.font = '800 42px "Golos Text", sans-serif';
       ctx.fillStyle = "#5CE1E6";
-      ctx.fillText(st.label, 0, 62);
+      ctx.fillText(st.label, 0, 60);
 
-      ctx.font = '600 26px "Golos Text", sans-serif';
-      ctx.fillStyle = "rgba(245,242,236,0.92)";
-      ctx.fillText(st.detail, 0, 122);
+      ctx.font = '600 32px "Golos Text", sans-serif';
+      ctx.fillStyle = "rgba(245,242,236,0.94)";
+      ctx.fillText(st.detail, 0, 128);
       ctx.restore();
 
-      // 5. Tumbling 3D Halftone MEDALS (same Bayer dot-matrix style as the stars!) flanking achievements!
-      drawHalftoneMedal3D(ctx, 218, 232, 118, t, {
-        seed: 1.5 + barIdx, rySpeed: 1.15, alpha: 0.96, dotStep: 5, audioBoost: aud.bass,
+      // 5. Refined 4-corner 3D accents (LEFT Medal, RIGHT Trophy Cup, opposite corners Stars — compact & clean!)
+      drawHalftoneMedal3D(ctx, 196, 222, 86, t, {
+        seed: 1.5 + barIdx, rySpeed: 1.05, alpha: 0.94, dotStep: 4, audioBoost: aud.bass,
       });
-      drawHalftoneMedal3D(ctx, W - 218, H - 228, 122, t, {
-        seed: 4.8 + barIdx, rySpeed: -1.08, alpha: 0.96, dotStep: 5, audioBoost: aud.mid,
+      drawHalftoneTrophy3D(ctx, W - 196, H - 220, 90, t, {
+        seed: 4.8 + barIdx, rySpeed: -0.96, alpha: 0.94, dotStep: 4, audioBoost: aud.mid,
       });
-      // Small companion halftone sparkle star on opposite top-right flank
-      drawHalftoneStar3D(ctx, W - 210, 200, 62, t, {
-        seed: 8.3 + barIdx, alpha: 0.86, dotStep: 4, audioBoost: aud.high,
+      drawHalftoneStar3D(ctx, W - 205, 205, 66, t, {
+        seed: 8.3 + barIdx, rxSpeed: 0.34, rySpeed: 0.64, alpha: 0.88, dotStep: 4, audioBoost: aud.high,
+      });
+      drawHalftoneStar3D(ctx, 205, H - 205, 66, t, {
+        seed: 2.9 + barIdx, rxSpeed: -0.34, rySpeed: 0.60, alpha: 0.88, dotStep: 4, audioBoost: aud.high,
       });
 
       ctx.restore();

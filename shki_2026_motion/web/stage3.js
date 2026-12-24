@@ -17,7 +17,7 @@
     aeBellSoft, smoothstep,
     pow2In, pow3In, pow4In, pow4Out, expoOut,
     applyLayer3D, camFloat, roundRectPath, drawCover, hash1,
-    ruPlural, getAudio, drawHalftoneStar3D, drawPixelAuraZones, cache
+    ruPlural, getAudio, drawHalftoneStar3D, drawHalftoneMedal3D, drawHalftoneTrophy3D, drawPixelAuraZones, cache
   } = E;
 
   const T0 = T.ACT3;                    // 27.7251s (Bar 16)
@@ -127,30 +127,30 @@
     const uTxt = clamp01(slotT / 0.24);
     const txSlide = 42 * (1 - pow4Out(uTxt));
     ctx.save();
-    const grad = ctx.createLinearGradient(0, H - 310, 0, H);
+    const grad = ctx.createLinearGradient(0, H - 380, 0, H);
     grad.addColorStop(0, "rgba(6,6,8,0)");
-    grad.addColorStop(0.45, "rgba(6,6,8,0.88)");
+    grad.addColorStop(0.42, "rgba(6,6,8,0.88)");
     grad.addColorStop(1, "rgba(6,6,8,0.98)");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, H - 310, W, 310);
+    ctx.fillRect(0, H - 380, W, 380);
 
     ctx.fillStyle = "#FFFFFF";
-    roundRectPath(ctx, 88 + txSlide, H - 234, 196, 44, 6);
+    roundRectPath(ctx, 88 + txSlide, H - 292, 248, 54, 8);
     ctx.fill();
-    ctx.font = '800 22px "Golos Text", sans-serif';
+    ctx.font = '800 30px "Golos Text", sans-serif';
     ctx.fillStyle = "#060608";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(item.month, 88 + 98 + txSlide, H - 212);
+    ctx.fillText(item.month, 88 + 124 + txSlide, H - 265);
 
     ctx.textAlign = "left";
-    ctx.font = '800 78px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = '800 102px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(item.title, 88 + txSlide, H - 134);
+    ctx.fillText(item.title, 88 + txSlide, H - 156);
 
-    ctx.font = '600 32px "Golos Text", sans-serif';
-    ctx.fillStyle = "rgba(245,242,236,0.90)";
-    ctx.fillText(item.sub, 88 + txSlide, H - 62);
+    ctx.font = '600 42px "Golos Text", sans-serif';
+    ctx.fillStyle = "rgba(245,242,236,0.92)";
+    ctx.fillText(item.sub, 88 + txSlide, H - 70);
     ctx.restore();
 
     ctx.restore();
@@ -175,35 +175,38 @@
     "event_craft", "project_voronets2", "event_marketing", "event_alekseevka",
   ];
 
-  // First 5 cards have order=0 so they appear IMMEDIATELY out of the pixel dissolve at 35.93s (no black gap!)
-  const SCATTER_LAYOUT = [
-    { x: -790, y: -360, z:  110, sc: 1.08, tilt: -0.14, order: 0  },
-    { x:  690, y: -330, z:  145, sc: 1.02, tilt:  0.16, order: 0  },
-    { x: -765, y:  375, z:  135, sc: 1.04, tilt: -0.15, order: 0  },
-    { x:  745, y:  385, z:  115, sc: 1.10, tilt:  0.13, order: 0  },
-    { x: -840, y:   25, z:   85, sc: 1.12, tilt:  0.11, order: 0  },
-    { x:  830, y:   60, z:  125, sc: 1.06, tilt: -0.12, order: 2  },
-    { x: -240, y: -410, z:  -45, sc: 0.94, tilt:  0.07, order: 3  },
-    { x:  295, y: -375, z:   55, sc: 0.88, tilt: -0.09, order: 4  },
-    { x: -490, y:  210, z:  -75, sc: 0.86, tilt:  0.10, order: 5  },
-    { x:  460, y:  245, z:  -50, sc: 0.84, tilt: -0.08, order: 6  },
-    { x: -465, y: -155, z: -120, sc: 0.82, tilt: -0.06, order: 7  },
-    { x:  495, y: -145, z:  -95, sc: 0.85, tilt:  0.08, order: 8  },
-    { x: -165, y:  415, z:   35, sc: 0.96, tilt: -0.05, order: 9  },
-    { x:  215, y:  390, z:  -15, sc: 0.92, tilt:  0.09, order: 10 },
-    { x:  -35, y: -250, z: -175, sc: 0.78, tilt: -0.04, order: 11 },
-    { x:   75, y:  255, z: -155, sc: 0.80, tilt:  0.06, order: 12 },
-  ];
-
-  const DOME_SLOTS = SCATTER_LAYOUT.map((p, i) => ({
-    key: DOME_KEYS[i],
-    x: p.x,
-    y: p.y,
-    z: p.z,
-    scBase: p.sc,
-    tilt: p.tilt,
-    enterAt: p.order === 0 ? 0.0 : (p.order / 13) * 1.48,
-  }));
+  // 128 OVERLAPPING 3D PHOTO AVALANCHE SLOTS (Act 3B: piles on top of each other continuously until detonation!)
+  const AVALANCHE_COUNT = 128;
+  const AVALANCHE_SLOTS = [];
+  const dmDurConst = (T_STILL - T_B20) - BAR * 0.75; // ~3.0216s
+  for (let i = 0; i < AVALANCHE_COUNT; i++) {
+    // Stratify across a 10x6 virtual grid + organic golden-ratio jitter so EVERY zone of the frame fills 3-4 layers deep!
+    const layer = Math.floor(i / 24);
+    const gx = ((i * 7 + layer * 3) % 10) / 9;       // 0..1
+    const gy = ((i * 5 + layer * 2) % 6) / 5;        // 0..1
+    const jx = (hash1(i * 47.3 + 11) - 0.5) * 320;
+    const jy = (hash1(i * 83.9 + 29) - 0.5) * 230;
+    const x = lerp(-1040, 1040, gx) + jx;
+    const y = lerp(-590, 590, gy) + jy;
+    // Monotonically rising z so each newly spawned photo physically stacks ON TOP of previous photos!
+    const z = lerp(-180, 175, i / (AVALANCHE_COUNT - 1)) + (hash1(i * 19.7) - 0.5) * 22;
+    const scBase = lerp(0.84, 1.18, hash1(i * 61.1 + 7));
+    const tilt = (hash1(i * 37.3 + 5) - 0.5) * 0.34;
+    // First 8 cards appear immediately out of pixel dissolve; rest accelerate continuously right up to detonation!
+    let enterAt = 0.0;
+    if (i >= 8) {
+      const u = (i - 7) / (AVALANCHE_COUNT - 8);
+      // Accelerating spawn curve: steady start -> frenetic avalanche in the final second right up to explosion!
+      enterAt = Math.pow(u, 0.74) * (dmDurConst - 0.08);
+    }
+    AVALANCHE_SLOTS.push({
+      idx: i,
+      fallbackKey: DOME_KEYS[i % DOME_KEYS.length],
+      x, y, z, scBase, tilt, enterAt,
+      w: lerp(330, 420, hash1(i * 23.1 + 3)),
+      h: lerp(208, 262, hash1(i * 53.7 + 9)),
+    });
+  }
 
   const EXPLODE_COLS = ["#FF3B9A", "#5CE1E6", "#0047FF", "#F5D000", "#FFFFFF", "#B829FF"];
 
@@ -259,9 +262,9 @@
       const tw = tickWords[Math.floor((lt / strobeDur) * 4) % 4];
       ctx.save();
       ctx.globalAlpha = 1 - smoothstep(uExitStrobe);
-      ctx.fillStyle = "rgba(0,0,0,0.72)";
-      ctx.fillRect(0, H / 2 - 64, W, 128);
-      ctx.font = '800 80px "Golos Text", sans-serif';
+      ctx.fillStyle = "rgba(0,0,0,0.74)";
+      ctx.fillRect(0, H / 2 - 86, W, 172);
+      ctx.font = '800 112px "Golos Text", sans-serif';
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -309,81 +312,83 @@
     const cam = {
       x: Math.sin(t * 72.3) * shakeAmp + fl.dx,
       y: Math.cos(t * 88.7) * shakeAmp + fl.dy,
-      zoom: logLerp(1.04, 0.78, aeBellSoft(uDome)) * fl.dZoom * lerp(1.16, 1.0, expoOut(uDomeIn)) * lerp(1.0, 1.14, pow3In(uCharge)),
-      roll: Math.sin(uDome * Math.PI) * 0.032 + fl.dRoll,
+      zoom: logLerp(1.02, 0.86, aeBellSoft(uDome)) * fl.dZoom * lerp(1.16, 1.0, expoOut(uDomeIn)) * lerp(1.0, 1.15, pow3In(uCharge)),
+      roll: Math.sin(uDome * Math.PI) * 0.026 + fl.dRoll,
     };
 
     ctx.fillStyle = "#040406";
     ctx.fillRect(0, 0, W, H);
 
-    // Organic Pink/Cobalt Pixelized Aura Zones behind scattered 3D photos!
+    // Organic Pink/Cobalt Pixelized Aura Zones behind the growing photo avalanche!
     drawPixelAuraZones(ctx, cam, t, {
       alpha: 0.74,
       cell: 18,
-      worldZ: -200,
+      worldZ: -220,
     });
 
-    ctx.save();
-    applyLayer3D(ctx, cam, 0, 0, -280);
-    ctx.strokeStyle = `rgba(92, 225, 230, ${0.12 + 0.14 * uDome})`;
-    ctx.lineWidth = 1.2;
-    for (let r = 240; r <= 1200; r += 210) {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    const sorted = [...DOME_SLOTS].sort((a, b) => a.z - b.z);
-    for (let i = 0; i < sorted.length; i++) {
-      const s = sorted[i];
+    // Render 128 OVERLAPPING Z-Archive & SHKI Event Photos piling on top of each other until detonation!
+    const swarmImgs = (cache.swarm && cache.swarm.length) ? cache.swarm : null;
+    for (let i = 0; i < AVALANCHE_SLOTS.length; i++) {
+      const s = AVALANCHE_SLOTS[i];
       if (dmT < s.enterAt) continue;
-      const u = clamp01((dmT - s.enterAt) / 0.28);
-      const sc = lerp(1.42, 1.0, expoOut(u)) * s.scBase * (1 + uCharge * 0.12);
-      const a = clamp01(s.enterAt === 0 ? lerp(0.45, 1.0, expoOut(uDomeIn)) : u * 2.6);
-      const cw = 380, ch = 232;
-      const driftX = Math.sin(t * 1.5 + i * 2.1) * 8 + s.x * uCharge * 0.14;
-      const driftY = Math.cos(t * 1.3 + i * 1.7) * 7 + s.y * uCharge * 0.14;
+      const u = clamp01((dmT - s.enterAt) / 0.18);
+      const sc = lerp(1.48, 1.0, expoOut(u)) * s.scBase * (1 + uCharge * 0.10);
+      const a = clamp01(s.enterAt === 0 ? lerp(0.50, 1.0, expoOut(uDomeIn)) : u * 3.4);
+      const cw = s.w, ch = s.h;
+      const driftX = Math.sin(t * 1.6 + i * 2.1) * 5 + s.x * uCharge * 0.10;
+      const driftY = Math.cos(t * 1.4 + i * 1.7) * 5 + s.y * uCharge * 0.10;
+
+      // Pick unique Z-archive swarm photo (104 unique!) or fallback curated photo
+      const img = (swarmImgs && swarmImgs[i % swarmImgs.length]) || cache.images[s.fallbackKey];
+      if (!img) continue;
 
       ctx.save();
       applyLayer3D(ctx, cam, s.x + driftX, s.y + driftY, s.z);
-      ctx.rotate(s.tilt + Math.sin(t * 1.1 + i) * 0.015);
+      ctx.rotate(s.tilt + Math.sin(t * 1.2 + i) * 0.012);
       ctx.scale(sc, sc);
       ctx.globalAlpha = a;
 
+      // Crisp dark physical drop-outline so stacked/overlapping cards pop clearly on top of one another!
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      roundRectPath(ctx, -cw / 2 + 6, -ch / 2 + 10, cw, ch, 10);
+      ctx.fill();
+
       ctx.save();
-      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 12);
+      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 10);
       ctx.fillStyle = "#111";
       ctx.fill();
       ctx.clip();
-      const img = cache.images[s.key];
-      if (img) drawCover(ctx, img, -cw / 2, -ch / 2, cw, ch, 1.05, 0, 0);
+      drawCover(ctx, img, -cw / 2, -ch / 2, cw, ch, 1.03, 0, 0);
       ctx.restore();
 
-      ctx.strokeStyle = `rgba(255,255,255,${0.32 + aud.bass * 0.22})`;
-      ctx.lineWidth = 1.5;
-      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 12);
+      ctx.strokeStyle = `rgba(255,255,255,${0.48 + aud.bass * 0.24})`;
+      ctx.lineWidth = 1.8;
+      roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, 10);
       ctx.stroke();
       ctx.restore();
     }
 
-    // BIGGER, CLEANER COUNTER SLAB (REMOVED "ШКИ СТРОИТЕЛЬ 2026" per user feedback!)
-    const countShown = Math.min(170, Math.floor(lerp(18, 170, pow2In(clamp01(uDome * 1.08)))));
+    // BIGGER, CLEANER COUNTER SLAB floating cleanly ABOVE the 128-photo avalanche!
+    const countShown = Math.min(170, Math.floor(lerp(18, 170, pow2In(clamp01(uDome * 1.06)))));
     const wordEv = ruPlural(countShown, "СОБЫТИЕ", "СОБЫТИЯ", "СОБЫТИЙ");
-    const slabW = 760, slabH = 172;
+    const slabW = 920, slabH = 204;
     const chargeScale = 1 + pow2In(uCharge) * 0.14;
 
     ctx.save();
     ctx.translate(W / 2, H / 2);
     ctx.scale(chargeScale, chargeScale);
-    ctx.fillStyle = "rgba(4,4,6,0.92)";
-    ctx.strokeStyle = uCharge > 0.1 ? `rgba(255, 78, 152, ${0.55 + 0.45 * uCharge})` : "rgba(255,255,255,0.52)";
-    ctx.lineWidth = 2.4;
-    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 18);
+    ctx.shadowColor = "rgba(0,0,0,0.92)";
+    ctx.shadowBlur = 54;
+    ctx.fillStyle = "rgba(4,4,6,0.94)";
+    ctx.strokeStyle = uCharge > 0.1 ? `rgba(255, 78, 152, ${0.65 + 0.35 * uCharge})` : "rgba(255,255,255,0.68)";
+    ctx.lineWidth = 3.0;
+    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 20);
     ctx.fill();
     ctx.stroke();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
 
-    ctx.font = '800 84px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = '800 108px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -483,43 +488,48 @@
       ctx.setLineDash([]);
       ctx.restore();
 
-      drawHalftoneStar3D(ctx, 255, 290, 114, t, {
-        seed: 2.8, rxSpeed: 0.75, rySpeed: 1.12, rzSpeed: 0.32,
-        alpha: 0.90, dotStep: 5, audioBoost: aud.bass,
+      // Refined, balanced 4-corner 3D composition: LEFT Medal, RIGHT Trophy Cup, opposite corners Stars!
+      drawHalftoneMedal3D(ctx, 255, 270, 84, t, {
+        seed: 3.4, rxSpeed: 0.40, rySpeed: 1.02, rzSpeed: 0.22,
+        alpha: 0.92, dotStep: 4, audioBoost: aud.bass,
       });
-      drawHalftoneStar3D(ctx, W - 255, H - 290, 118, t, {
-        seed: 6.4, rxSpeed: -0.68, rySpeed: 1.04, rzSpeed: -0.36,
-        alpha: 0.90, dotStep: 5, audioBoost: aud.mid,
+      drawHalftoneTrophy3D(ctx, W - 255, H - 265, 88, t, {
+        seed: 1.9, rxSpeed: 0.36, rySpeed: -0.92, rzSpeed: -0.18,
+        alpha: 0.92, dotStep: 4, audioBoost: aud.mid,
       });
-      drawHalftoneStar3D(ctx, W - 290, 235, 58, t, {
-        seed: 11.1, rxSpeed: 1.1, rySpeed: -1.3, rzSpeed: 0.4,
-        alpha: 0.68, dotStep: 4, audioBoost: aud.high,
+      drawHalftoneStar3D(ctx, W - 290, 260, 74, t, {
+        seed: 1.1, rxSpeed: 0.32, rySpeed: 0.62, rzSpeed: 0.22,
+        alpha: 0.88, dotStep: 4, audioBoost: aud.high,
+      });
+      drawHalftoneStar3D(ctx, 290, H - 260, 76, t, {
+        seed: 4.3, rxSpeed: -0.34, rySpeed: 0.58, rzSpeed: -0.24,
+        alpha: 0.88, dotStep: 4, audioBoost: aud.high,
       });
       ctx.restore();
     }
 
-    // 2. Hero Typography emerging cleanly out of the Pixel Explosion!
+    // 2. Hero Typography emerging cleanly out of the Pixel Explosion (unified 122px scale!)
     if (lt >= 0.14) {
       const uT = clamp01((lt - 0.14) / 0.28);
       const scaleTxt = lerp(0.76, 1.0, expoOut(uT)) * (1 - 0.22 * pow3In(uIgnite));
       ctx.save();
-      applyLayer3D(ctx, cam, 0, -18, 36);
+      applyLayer3D(ctx, cam, 0, -14, 36);
       ctx.scale(scaleTxt, scaleTxt);
       ctx.globalAlpha = smoothstep(uT) * (1 - 0.72 * pow3In(uIgnite));
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      ctx.font = '700 32px "Golos Text", sans-serif';
+      ctx.font = '700 46px "Golos Text", sans-serif';
       ctx.fillStyle = "#5CE1E6";
-      ctx.fillText("2026", 0, -104);
+      ctx.fillText("2026", 0, -132);
 
-      ctx.font = '800 106px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.font = '800 122px "Golos Text", "Bahnschrift", sans-serif';
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText("ГЛАВНЫЕ ПОБЕДЫ", 0, -6);
+      ctx.fillText("ГЛАВНЫЕ ПОБЕДЫ", 0, -10);
 
-      ctx.font = 'italic 400 56px "Times New Roman", serif';
-      ctx.fillStyle = "rgba(242,239,233,0.92)";
-      ctx.fillText("и достижения ШКИ", 0, 82);
+      ctx.font = 'italic 400 68px "Times New Roman", serif';
+      ctx.fillStyle = "rgba(242,239,233,0.94)";
+      ctx.fillText("и достижения ШКИ", 0, 98);
       ctx.restore();
     }
 

@@ -18,7 +18,7 @@
     aeBellFast, aeBellSoft, smoothstep,
     pow2In, pow4In, pow4Out, expoOut,
     applyLayer3D, camFloat, resetShadow, roundRectPath, drawCover, drawDust3D,
-    getAudio, drawHalftoneStar3D, drawPixelAuraZones, hash1, cache
+    getAudio, drawPixelAuraZones, hash1, cache
   } = E;
 
   const T0 = T.ACT2;   // 13.9121s (Bar 8)
@@ -26,11 +26,11 @@
   const DUR = T1 - T0; // 13.8130s
 
   // Build an authentic varied-size editorial masonry sheet (9 columns x 6 rows = 54 cards!)
-  // Every column has its own width & vertical stagger; every card has varied height (tall/square/wide)!
-  const COL_WIDTHS = [390, 480, 330, 450, 355, 500, 345, 440, 380];
+  // STRICT mathematical non-overlap guarantee: EVERY card width <= COL_WIDTHS[c] and generous GAP_X / GAP_Y!
+  const COL_WIDTHS = [420, 460, 500, 460, 420, 510, 420, 460, 410];
   const COL_STAGGER = [0, -140, 85, -75, 130, -110, 60, -155, 45];
-  const GAP_X = 52;
-  const GAP_Y = 50;
+  const GAP_X = 76;
+  const GAP_Y = 74;
 
   // Curated pool of live kids/events/studio photos (NO empty rooms, NO studio_photo2, NO pink teacher)
   const FILLER_POOL = [
@@ -45,12 +45,12 @@
   // Path: (2,1) -> (6,3) -> (3,1) -> (7,2) -> (2,4) -> (5,2)
   // Every hop skips 2 to 4 columns and 1 to 3 rows diagonally, with cards always bleeding on all 4 sides!
   const HERO_DEFS = {
-    "2,1": { order: 0, key: "event_open_doors", w: 460, h: 350, rgb: [242, 118, 68]  }, // wide cinema hall
-    "6,3": { order: 1, key: "studio_anim",      w: 365, h: 485, rgb: [255, 158, 44]  }, // tall animation
-    "3,1": { order: 2, key: "studio_design2",   w: 440, h: 410, rgb: [56, 200, 255]  }, // near-square design
-    "7,2": { order: 3, key: "studio_music",     w: 430, h: 500, rgb: [255, 212, 60]  }, // tall electronic music
-    "2,4": { order: 4, key: "studio_sound",     w: 480, h: 345, rgb: [75, 232, 122]  }, // wide sound studio
-    "5,2": { order: 5, key: "studio_vr",        w: 490, h: 390, rgb: [255, 88, 154]  }, // wide-editorial VR/AR
+    "2,1": { order: 0, key: "event_open_doors", w: 460, h: 350, rgb: [242, 118, 68]  }, // wide cinema hall (<=500)
+    "6,3": { order: 1, key: "studio_anim",      w: 380, h: 485, rgb: [255, 158, 44]  }, // tall animation (<=420)
+    "3,1": { order: 2, key: "studio_design2",   w: 440, h: 410, rgb: [56, 200, 255]  }, // near-square design (<=460)
+    "7,2": { order: 3, key: "studio_music",     w: 420, h: 500, rgb: [255, 212, 60]  }, // tall electronic music (<=460)
+    "2,4": { order: 4, key: "studio_sound",     w: 480, h: 345, rgb: [75, 232, 122]  }, // wide sound studio (<=500)
+    "5,2": { order: 5, key: "studio_vr",        w: 490, h: 390, rgb: [255, 88, 154]  }, // wide-editorial VR/AR (<=510)
   };
 
   // Compute non-overlapping masonry positions centered around col 4, row 2
@@ -85,9 +85,9 @@
     for (let r = 0; r < 6; r++) {
       const hDef = HERO_DEFS[`${c},${r}`];
       const h = rowH[r];
-      // Slight width variation on non-hero cards inside the column for organic masonry feel
-      const wVar = hDef ? hDef.w : Math.round(cwBase * lerp(0.84, 1.0, hash1(c * 29 + r * 17)));
-      const xShift = hDef ? 0 : Math.round((hash1(c * 43 + r * 71) - 0.5) * (cwBase - wVar));
+      // Slight width variation strictly inside column bounds so NO card ever spills into a neighbor!
+      const wVar = hDef ? Math.min(cwBase, hDef.w) : Math.round(cwBase * lerp(0.84, 0.96, hash1(c * 29 + r * 17)));
+      const xShift = hDef ? 0 : Math.round((hash1(c * 43 + r * 71) - 0.5) * (cwBase - wVar) * 0.85);
       const key = hDef ? hDef.key : FILLER_POOL[(c * 7 + r * 11) % FILLER_POOL.length];
       GRID.push({
         col: c,
@@ -179,7 +179,7 @@
       if (Math.abs(item.x - cam.x) > 2350 || Math.abs(item.y - cam.y) > 1650) continue;
 
       const isFocused = (focusStop && item === focusStop);
-      const liftScale = (mode === "clear" && isFocused) ? lerp(1.0, 1.045, settle) : (mode === "clear" ? 1.03 : 1.0);
+      const liftScale = (mode === "clear" && isFocused) ? lerp(1.0, 1.03, settle) : (mode === "clear" ? 1.015 : 1.0);
       const cornerRad = mode === "clear" ? 20 : 16;
 
       ctx.save();
@@ -284,13 +284,7 @@
         ],
       });
 
-      // Subtle Pinterest halftone 3D sparkle accents in outer dark margins
-      drawHalftoneStar3D(ctx, 118, 138, 48, t, {
-        seed: 3.7, alpha: 0.55, dotStep: 4, audioBoost: aud.bass,
-      });
-      drawHalftoneStar3D(ctx, W - 118, H - 150, 54, t, {
-        seed: 8.2, alpha: 0.55, dotStep: 4, audioBoost: aud.mid,
-      });
+      // Clean outer dark margins — NO stars on edges in Act 2!
 
       // PASS 2: LIQUID-GLASS LOUPE DROPLET -> SQUIRCLE -> EXACT CARD (W x H)
       const sp = E.project3D(cam, drop.x, drop.y, 0);
@@ -300,8 +294,8 @@
       const velAngle = speed > 30 ? Math.atan2(drop.vy, drop.vx) : -0.45;
 
       const morphToCard = smoothstep(invLerp(0.28, 0.92, drop.settle));
-      const cardScreenW = drop.wNow * cam.zoom * 1.045;
-      const cardScreenH = drop.hNow * cam.zoom * 1.045;
+      const cardScreenW = drop.wNow * cam.zoom * 1.03;
+      const cardScreenH = drop.hNow * cam.zoom * 1.03;
       const baseDropR = 165 * cam.zoom;
 
       const drawLensShape = (c, expand = 0) => {
@@ -410,31 +404,36 @@
       ctx.stroke();
       ctx.restore();
 
-      // PASS 3: ZERO per-card captions! Instead: ONE clean permanent bottom-left editorial lockup!
+      // PASS 3: ZERO per-card captions & ZERO dark box! Pure floating bottom-left editorial typography!
       const uTitle = smoothstep(invLerp(0.16, 0.68, lt));
       if (uTitle > 0.01) {
         ctx.save();
         ctx.globalAlpha = uTitle;
-        // Soft invisible corner gradient behind bottom-left typography for effortless readability
-        const lg = ctx.createRadialGradient(210, H - 90, 40, 210, H - 90, 460);
-        lg.addColorStop(0.0, "rgba(0,0,0,0.88)");
-        lg.addColorStop(0.62, "rgba(0,0,0,0.52)");
-        lg.addColorStop(1.0, "rgba(0,0,0,0)");
-        ctx.fillStyle = lg;
-        ctx.fillRect(0, H - 300, 720, 300);
-
         const slideY = 18 * (1 - uTitle);
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
-        ctx.shadowColor = "rgba(0,0,0,0.72)";
-        ctx.shadowBlur = 18;
-        ctx.font = '800 46px "Golos Text", "Bahnschrift", sans-serif';
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillText("МОМЕНТЫ ШКОЛЫ", 74, H - 96 + slideY);
 
-        ctx.font = 'italic 400 24px "Times New Roman", "Georgia", serif';
-        ctx.fillStyle = "rgba(226, 232, 242, 0.86)";
-        ctx.fillText("Живые кадры ШКИ Строитель", 74, H - 58 + slideY);
+        // Crisp multi-layer text shadow (NO rectangular dark plate or hard cut-off box!)
+        ctx.lineJoin = "round";
+        ctx.font = '800 86px "Golos Text", "Bahnschrift", sans-serif';
+        ctx.shadowColor = "rgba(0,0,0,0.92)";
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 4;
+        ctx.strokeStyle = "rgba(0,0,0,0.48)";
+        ctx.lineWidth = 4;
+        ctx.strokeText("МОМЕНТЫ ШКОЛЫ", 74, H - 116 + slideY);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText("МОМЕНТЫ ШКОЛЫ", 74, H - 116 + slideY);
+
+        ctx.font = 'italic 400 42px "Times New Roman", "Georgia", serif';
+        ctx.shadowColor = "rgba(0,0,0,0.92)";
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 3;
+        ctx.strokeStyle = "rgba(0,0,0,0.45)";
+        ctx.lineWidth = 3;
+        ctx.strokeText("Живые кадры ШКИ", 74, H - 60 + slideY);
+        ctx.fillStyle = "rgba(242, 245, 252, 0.96)";
+        ctx.fillText("Живые кадры ШКИ", 74, H - 60 + slideY);
         resetShadow(ctx);
         ctx.restore();
       }

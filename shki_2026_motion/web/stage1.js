@@ -16,7 +16,7 @@
     aeBellSoft, smoothstep,
     pow2In, pow2Out, pow3In, pow4In, pow4Out, expoOut,
     applyLayer3D, camFloat, resetShadow, roundRectPath, drawCover, drawDust3D,
-    getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawPixelAuraZones,
+    getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawHalftoneCrystal3D, drawHalftoneTorus3D, drawPixelAuraZones,
     hash1, cache
   } = E;
 
@@ -201,17 +201,64 @@
       });
     }
 
-    // 5. Official 3D SHKI Ring Logo (restored official asset with smooth gentle rotation & bass breath!)
-    const uRing = invLerp(0.10, 1.35, t);
+    // 5. Official 3D SHKI Ring Logo — PIXELATED EMERGENCE ("появление пиксельным"!)
+    const uRing = invLerp(0.08, 1.55, t);
     if (cache.logos.ring_solid_light && uRing > 0) {
       ctx.save();
       applyLayer3D(ctx, cam, 0, -34, 48);
-      const rScale = logLerp(1.10, 0.48, expoOut(uRing)) * (1 + aud.bass * 0.025);
+      const rScale = logLerp(1.10, 0.48, expoOut(clamp01(uRing))) * (1 + aud.bass * 0.025);
       ctx.rotate(lerp(-0.14, 0.04, aeBellSoft(uAll)));
-      ctx.globalAlpha = smoothstep(clamp01(uRing * 1.8)) * 0.24;
+      ctx.globalAlpha = smoothstep(clamp01(uRing * 1.9)) * 0.36;
       const rw = 2350 * rScale;
       const rh = 1285 * rScale;
-      ctx.drawImage(cache.logos.ring_solid_light, -rw / 2, -rh / 2, rw, rh);
+
+      // Pixelized mosaic materialization: chunky 34px blocks dissolve smoothly to 1px crisp ring!
+      const blockSz = Math.max(1, Math.round(lerp(34, 1, pow2Out(clamp01(uRing)))));
+      if (blockSz > 1) {
+        const ringSrc = draw1A._ringSrc || (draw1A._ringSrc = (() => {
+          const c = document.createElement("canvas");
+          c.width = 760; c.height = 416;
+          return c;
+        })());
+        const ringTiny = draw1A._ringTiny || (draw1A._ringTiny = (() => {
+          const c = document.createElement("canvas");
+          c.width = 760; c.height = 416;
+          return c;
+        })());
+        const cw = 760, ch = 416;
+        const sw = Math.max(14, Math.round(cw / blockSz));
+        const sh = Math.max(8, Math.round(ch / blockSz));
+        const sCtx = ringSrc.getContext("2d");
+        const tCtx = ringTiny.getContext("2d");
+        sCtx.clearRect(0, 0, cw, ch);
+        sCtx.drawImage(cache.logos.ring_solid_light, 0, 0, cw, ch);
+        tCtx.clearRect(0, 0, sw, sh);
+        tCtx.imageSmoothingEnabled = true;
+        tCtx.drawImage(ringSrc, 0, 0, cw, ch, 0, 0, sw, sh);
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(ringTiny, 0, 0, sw, sh, -rw / 2, -rh / 2, rw, rh);
+        ctx.restore();
+
+        // Chromatic pixel sparks snapping into the ring outline while assembling
+        if (uRing < 0.92) {
+          const step12 = Math.floor(t * 12);
+          const sparkA = (1 - smoothstep(invLerp(0.55, 0.92, uRing))) * 0.85;
+          const spCols = ["#5CE1E6", "#FF4E8C", "#FFFFFF", "#F5D000"];
+          for (let k = 0; k < 20; k++) {
+            const ang = (k / 20) * Math.PI * 2 + step12 * 0.17;
+            const px = Math.cos(ang) * rw * 0.42 + (hash1(k * 31 + step12) - 0.5) * 48 * (1 - uRing);
+            const py = Math.sin(ang) * rh * 0.36 + (hash1(k * 57 + step12) - 0.5) * 40 * (1 - uRing);
+            const sz = Math.max(8, blockSz * 0.85);
+            ctx.fillStyle = spCols[k % spCols.length];
+            ctx.globalAlpha = sparkA;
+            ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+          }
+        }
+      } else {
+        ctx.drawImage(cache.logos.ring_solid_light, -rw / 2, -rh / 2, rw, rh);
+      }
       ctx.restore();
     }
 
@@ -250,8 +297,8 @@
       const eyY = -236 + 14 * (1 - eSub);
       ctx.save();
       ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 27px "Golos Text", sans-serif';
-      const label = "Г О Р О Д   С Т Р О И Т Е Л Ь";
+      ctx.font = '700 32px "Golos Text", sans-serif';
+      const label = "ГОРОД СТРОИТЕЛЬ";
       const tw = ctx.measureText(label).width;
       const ruleLen = 52 * eSub;
       ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";
@@ -326,13 +373,7 @@
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    // Subtle Pinterest halftone 3D sparkles in far corners (NO wave line, NO bottom equalizer in 1B!)
-    drawHalftoneStar3D(ctx, 130, 165, 62, t, {
-      seed: 2.3, alpha: 0.65, dotStep: 4, audioBoost: aud.mid,
-    });
-    drawHalftoneStar3D(ctx, W - 135, H - 175, 68, t, {
-      seed: 6.1, alpha: 0.65, dotStep: 4, audioBoost: aud.bass,
-    });
+    // Clean dark backdrop — NO 3D stars in 1B (per user feedback!)
 
     const cellW = W / SIL_COLS;
     const cellH = H / SIL_ROWS;
@@ -371,25 +412,25 @@
 
     const pxWordCanvas = draw1B._pxCanvas || (draw1B._pxCanvas = (() => {
       const c = document.createElement("canvas");
-      c.width = 640; c.height = 120;
+      c.width = 960; c.height = 160;
       return c;
     })());
     const pxWordCtx = pxWordCanvas.getContext("2d");
     const pxTinyCanvas = draw1B._pxTiny || (draw1B._pxTiny = (() => {
       const c = document.createElement("canvas");
-      c.width = 640; c.height = 120;
+      c.width = 960; c.height = 160;
       return c;
     })());
     const pxTinyCtx = pxTinyCanvas.getContext("2d");
 
-    // 6 WORDS organically scattered inside SAFE margins (never touching edges, non-uniform order, ZERO dots!)
+    // 6 BIG BOLD WORDS emerging from silhouette inside SAFE margins (generous edge padding, ZERO stars, ZERO dots!)
     const words = [
-      { text: "ТВОРЧЕСТВО",  x: -690, y: -260, align: "left",  dir: -1, size: 50, t0: B2 + 0.18, dur: 0.62, accent: "#F5D000", arcY: -36 },
-      { text: "ПРОЕКТЫ",     x:  620, y:   42, align: "right", dir:  1, size: 54, t0: B2 + 0.44, dur: 0.56, accent: "#169C48", arcY:  28 },
-      { text: "ИДЕИ",        x: -545, y:  230, align: "left",  dir: -1, size: 58, t0: B2 + 0.78, dur: 0.52, accent: "#5CE1E6", arcY:  42 },
-      { text: "ВОЗМОЖНОСТИ", x:  725, y: -215, align: "right", dir:  1, size: 46, t0: B2 + 1.06, dur: 0.66, accent: "#FF4E8C", arcY: -26 },
-      { text: "ТЕХНОЛОГИИ",  x: -725, y:  -22, align: "left",  dir: -1, size: 48, t0: B2 + 1.48, dur: 0.60, accent: "#5CE1E6", arcY: -18 },
-      { text: "ПОБЕДЫ",      x:  690, y:  255, align: "right", dir:  1, size: 56, t0: B2 + 1.78, dur: 0.54, accent: "#F5D000", arcY:  34 },
+      { text: "ТВОРЧЕСТВО",  x: -855, y: -280, align: "left",  dir: -1, size: 68, t0: B2 + 0.18, dur: 0.62, accent: "#F5D000", arcY: -36 },
+      { text: "ПРОЕКТЫ",     x:  845, y:   28, align: "right", dir:  1, size: 76, t0: B2 + 0.44, dur: 0.56, accent: "#169C48", arcY:  28 },
+      { text: "ИДЕИ",        x: -760, y:  252, align: "left",  dir: -1, size: 84, t0: B2 + 0.78, dur: 0.52, accent: "#5CE1E6", arcY:  42 },
+      { text: "ВОЗМОЖНОСТИ", x:  855, y: -242, align: "right", dir:  1, size: 62, t0: B2 + 1.06, dur: 0.66, accent: "#FF4E8C", arcY: -26 },
+      { text: "ТЕХНОЛОГИИ",  x: -855, y:  -18, align: "left",  dir: -1, size: 66, t0: B2 + 1.48, dur: 0.60, accent: "#5CE1E6", arcY: -18 },
+      { text: "ПОБЕДЫ",      x:  850, y:  272, align: "right", dir:  1, size: 80, t0: B2 + 1.78, dur: 0.54, accent: "#F5D000", arcY:  34 },
     ];
     ctx.save();
     applyLayer3D(ctx, cam, 0, 0, 20);
@@ -430,14 +471,14 @@
       const backA = smoothstep(invLerp(0.35, 0.80, uRes));
       if (backA > 0.01) {
         ctx.fillStyle = `rgba(0,0,0,${0.76 * backA})`;
-        roundRectPath(ctx, curLeftX - 18, curY - 36, tw + 36, 72, 8);
+        roundRectPath(ctx, curLeftX - 22, curY - 48, tw + 44, 96, 10);
         ctx.fill();
       }
 
       if (uRes < 0.99) {
-        const blockSz = Math.max(1, Math.round(lerp(18, 1, pow2Out(uRes))));
-        const cw = Math.min(620, Math.ceil(tw + 40));
-        const ch = 104;
+        const blockSz = Math.max(1, Math.round(lerp(20, 1, pow2Out(uRes))));
+        const cw = Math.min(920, Math.ceil(tw + 48));
+        const ch = 148;
         const sw = Math.max(8, Math.round(cw / blockSz));
         const sh = Math.max(4, Math.round(ch / blockSz));
 
@@ -446,7 +487,7 @@
         pxWordCtx.textAlign = "left";
         pxWordCtx.textBaseline = "middle";
         pxWordCtx.fillStyle = uRes < 0.42 ? w.accent : "#FFFFFF";
-        pxWordCtx.fillText(w.text, 20, ch / 2);
+        pxWordCtx.fillText(w.text, 24, ch / 2);
 
         pxTinyCtx.clearRect(0, 0, sw, sh);
         pxTinyCtx.imageSmoothingEnabled = true;
@@ -454,7 +495,7 @@
 
         ctx.save();
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(pxTinyCanvas, 0, 0, sw, sh, curLeftX - 20, curY - ch / 2, cw, ch);
+        ctx.drawImage(pxTinyCanvas, 0, 0, sw, sh, curLeftX - 24, curY - ch / 2, cw, ch);
         const nSp = Math.round(12 * (1 - uRes));
         for (let s = 0; s < nSp; s++) {
           const sx = curLeftX + hash1(s * 41 + step12 * 3 + wi) * tw;
@@ -504,12 +545,12 @@
     const exitAlpha = 1 - 0.78 * smoothstep(uExit);
     const exitPix = 1 + 36 * pow2In(uExit);
 
-    const fl = camFloat(t, 1.15);
+    const fl = camFloat(t, 0.85);
     const cam = {
-      x: lerp(-72, 76, aeBellSoft(uAll)) + fl.dx,
-      y: lerp(-18, 22, aeBellSoft(uAll)) + fl.dy,
-      zoom: logLerp(0.97, 1.07, aeBellSoft(uAll)) * fl.dZoom * exitScale,
-      roll: lerp(-0.014, 0.012, aeBellSoft(uAll)) + fl.dRoll,
+      x: lerp(-46, 48, aeBellSoft(uAll)) + fl.dx * 0.7,
+      y: lerp(-8, 12, aeBellSoft(uAll)) + fl.dy * 0.6,
+      zoom: logLerp(0.94, 1.00, aeBellSoft(uAll)) * fl.dZoom * exitScale,
+      roll: lerp(-0.010, 0.009, aeBellSoft(uAll)) + fl.dRoll * 0.7,
     };
 
     ctx.fillStyle = "#08080A";
@@ -537,95 +578,200 @@
       ctx.restore();
     }
 
-    drawPixelAuraZones(ctx, cam, t, {
-      alpha: 0.82,
-      cell: 18,
-      worldZ: -190,
-      zones: [
-        { x: -660, y: -240, r: 460, col: [242, 52, 145], spd: 0.45, ph: 0.6 },
-        { x:  660, y: -210, r: 440, col: [40, 125, 255], spd: 0.38, ph: 2.4 },
-        { x: -580, y:  270, r: 420, col: [72, 222, 238], spd: 0.42, ph: 4.1 },
-        { x:  620, y:  260, r: 450, col: [220, 38, 132], spd: 0.35, ph: 5.5 },
-      ],
-    });
+    // Moody dark atmospheric optical glow & soft bokeh orbs (Hajime CV / Photo 4 gallery vibe!)
+    ctx.save();
+    const bgGlow = ctx.createRadialGradient(W * 0.48, H * 0.46, 60, W * 0.48, H * 0.46, 980);
+    bgGlow.addColorStop(0.0, `rgba(26, 98, 185, ${0.26 + aud.bass * 0.14})`);
+    bgGlow.addColorStop(0.45, `rgba(18, 128, 120, ${0.14 + aud.mid * 0.10})`);
+    bgGlow.addColorStop(0.78, "rgba(10, 14, 24, 0.55)");
+    bgGlow.addColorStop(1.0, "rgba(4, 4, 6, 0.96)");
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
 
-    // Halftone 3D tumbling stars flanking the 2.5D card stage
-    drawHalftoneStar3D(ctx, 170, 185, 92, t, {
-      seed: 3.1, alpha: 0.82, dotStep: 5, audioBoost: aud.bass,
-    });
-    drawHalftoneStar3D(ctx, W - 165, 200, 82, t, {
-      seed: 7.4, alpha: 0.78, dotStep: 5, audioBoost: aud.mid,
-    });
+    // Soft floating out-of-focus bokeh circles in background
+    ctx.save();
+    applyLayer3D(ctx, cam, 0, 0, -210);
+    const bokehPts = [
+      [-860, -340, 56], [-420, -390, 44], [120, -410, 62], [790, -360, 50],
+      [-840,  160, 64], [860,  190, 58], [620,  290, 46], [-210,  260, 52],
+    ];
+    for (let i = 0; i < bokehPts.length; i++) {
+      const [bx, by, br] = bokehPts[i];
+      const dx = Math.sin(t * 0.7 + i * 1.9) * 18;
+      const dy = Math.cos(t * 0.6 + i * 2.3) * 14;
+      const bg = ctx.createRadialGradient(bx + dx, by + dy, 4, bx + dx, by + dy, br);
+      bg.addColorStop(0, "rgba(225,235,250,0.14)");
+      bg.addColorStop(0.6, "rgba(180,210,240,0.06)");
+      bg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx + dx, by + dy, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
-    // Real action photos of SHKI kids creating (ZERO empty studios, ZERO slashes!)
-    const cards = [
-      { key: "studio_anim",     x: -510, y: -42, z: -80,  w: 690, h: 450, tag: "Анимация и 3D",     t0: B4 + 0.00 },
-      { key: "studio_vr",       x: 20,   y: -26, z: 32,   w: 750, h: 495, tag: "VR и AR проекты",   t0: B4 + 0.14 },
-      { key: "studio_sound",    x: 560,  y: 42,  z: 90,   w: 620, h: 415, tag: "Звукозапись",       t0: B4 + 0.28 },
+    // ALL 6 SHKI STUDIOS — CV Bounding-Box / Plexus Collage (matching User Photo 4, ZERO pink photo, ZERO top clip!)
+    const studios = [
+      { key: "studio_sound",        x: -590, y: -206, z: -20, w: 425, h: 242, tag: "Звукорежиссура",      id: "01", labelPos: "top",    t0: B4 + 0.00 },
+      { key: "studio_vr",           x:  -15, y: -222, z:  28, w: 440, h: 248, tag: "VR и AR",             id: "02", labelPos: "top",    t0: B4 + 0.08 },
+      { key: "studio_design2",      x:  555, y: -198, z: -10, w: 420, h: 242, tag: "Дизайн",              id: "03", labelPos: "top",    t0: B4 + 0.16 },
+      { key: "studio_music",        x: -505, y:  104, z:  50, w: 425, h: 242, tag: "Электронная музыка",  id: "04", labelPos: "bottom", t0: B4 + 0.24 },
+      { key: "studio_anim",         x:   48, y:  114, z:  76, w: 440, h: 248, tag: "3D и анимация",       id: "05", labelPos: "bottom", t0: B4 + 0.32 },
+      { key: "site_studio_photo_1", x:  585, y:  118, z:  36, w: 430, h: 242, tag: "Фото и видео студия", id: "06", labelPos: "bottom", t0: B4 + 0.40 },
     ];
 
-    for (const c of cards) {
+    // Floating translucent CV reticle squares ("+") like Photo 4
+    const reticles = [
+      { x: -855, y:  -18, z: -45, w: 108, h: 156, id: "297" },
+      { x: -292, y:  -78, z:  12, w: 112, h: 108, id: "512" },
+      { x:  296, y: -102, z:   8, w: 120, h: 104, id: "685" },
+      { x:  858, y: -215, z: -30, w: 104, h: 152, id: "339" },
+      { x:  856, y:  142, z:  18, w: 108, h: 108, id: "539" },
+    ];
+
+    // 1. Thin 1px Plexus connection lines between studio cards & CV reticles
+    ctx.save();
+    const sProjs = studios.map(c => E.project3D(cam, c.x, c.y, c.z));
+    const rProjs = reticles.map(r => E.project3D(cam, r.x, r.y, r.z));
+    ctx.strokeStyle = "rgba(220, 240, 255, 0.22)";
+    ctx.lineWidth = 1.1;
+    const links = [
+      [sProjs[0], sProjs[1]], [sProjs[1], sProjs[2]],
+      [sProjs[3], sProjs[4]], [sProjs[4], sProjs[5]],
+      [sProjs[0], sProjs[3]], [sProjs[1], sProjs[4]], [sProjs[2], sProjs[5]],
+      [rProjs[0], sProjs[0]], [rProjs[0], sProjs[3]],
+      [rProjs[1], sProjs[1]], [rProjs[2], sProjs[4]],
+      [rProjs[3], sProjs[2]], [rProjs[4], sProjs[5]],
+    ];
+    for (const [pA, pB] of links) {
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Render empty CV telemetry reticle boxes ("+")
+    for (let i = 0; i < reticles.length; i++) {
+      const r = reticles[i];
+      const uR = smoothstep(invLerp(B4 + 0.12 + i * 0.06, B4 + 0.45 + i * 0.06, t));
+      if (uR <= 0.01) continue;
+      ctx.save();
+      applyLayer3D(ctx, cam, r.x, r.y + Math.sin(t * 1.4 + i * 1.8) * 6, r.z);
+      ctx.globalAlpha = 0.72 * uR;
+      ctx.fillStyle = "rgba(195, 225, 240, 0.08)";
+      ctx.fillRect(-r.w / 2, -r.h / 2, r.w, r.h);
+      ctx.strokeStyle = "rgba(220, 242, 255, 0.46)";
+      ctx.lineWidth = 1.0;
+      ctx.strokeRect(-r.w / 2, -r.h / 2, r.w, r.h);
+      // Center "+" crosshair
+      ctx.strokeStyle = "rgba(240, 248, 255, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(-7, 0); ctx.lineTo(7, 0);
+      ctx.moveTo(0, -7); ctx.lineTo(0, 7);
+      ctx.stroke();
+      ctx.font = '600 15px "JetBrains Mono", monospace';
+      ctx.fillStyle = "rgba(210, 236, 255, 0.76)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(r.id, -r.w / 2, -r.h / 2 - 5);
+      ctx.restore();
+    }
+
+    // 3. Render all 6 Studio CV Photo Cards sorted back-to-front by z!
+    const sortedStudios = [...studios].sort((a, b) => a.z - b.z);
+    for (const c of sortedStudios) {
       if (t < c.t0) continue;
-      const u = clamp01((t - c.t0) / 0.42);
-      const slideX = 160 * (1 - pow4Out(u));
-      const a = clamp01(lerp(0.35, 1.0, pow4Out(u)));
+      const u = clamp01((t - c.t0) / 0.38);
+      const slideX = 110 * (1 - pow4Out(u));
+      const a = clamp01(lerp(0.25, 1.0, pow4Out(u)));
 
       ctx.save();
       applyLayer3D(ctx, cam, c.x + slideX, c.y, c.z);
       ctx.globalAlpha = a;
 
-      ctx.shadowColor = "rgba(0,0,0,0.72)";
-      ctx.shadowBlur = 44;
-      ctx.shadowOffsetY = 22;
-      ctx.fillStyle = "#111114";
-      roundRectPath(ctx, -c.w / 2, -c.h / 2, c.w, c.h, 12);
-      ctx.fill();
+      // Crisp dark shadow under layered studio frame
+      ctx.shadowColor = "rgba(0,0,0,0.78)";
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 16;
+      ctx.fillStyle = "#0E0F12";
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
       resetShadow(ctx);
 
       ctx.save();
-      roundRectPath(ctx, -c.w / 2, -c.h / 2, c.w, c.h, 12);
+      ctx.beginPath();
+      ctx.rect(-c.w / 2, -c.h / 2, c.w, c.h);
       ctx.clip();
       const img = cache.images[c.key];
-      if (img) drawCover(ctx, img, -c.w / 2, -c.h / 2, c.w, c.h, lerp(1.05, 1.13, uAll), 0, 0);
-      const cg = ctx.createLinearGradient(0, c.h * 0.15, 0, c.h / 2);
-      cg.addColorStop(0, "rgba(0,0,0,0)");
-      cg.addColorStop(1, "rgba(0,0,0,0.78)");
-      ctx.fillStyle = cg;
-      ctx.fillRect(-c.w / 2, c.h * 0.15, c.w, c.h * 0.35);
+      if (img) drawCover(ctx, img, -c.w / 2, -c.h / 2, c.w, c.h, lerp(1.04, 1.12, uAll), 0, -0.02);
+
+      // Dark legibility gradient strictly at the card's label edge (top for row 1, bottom for row 2!)
+      if (c.labelPos === "top") {
+        const cg = ctx.createLinearGradient(0, -c.h / 2, 0, -c.h / 2 + 104);
+        cg.addColorStop(0, "rgba(0,0,0,0.88)");
+        cg.addColorStop(0.65, "rgba(0,0,0,0.52)");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, 104);
+      } else {
+        const cg = ctx.createLinearGradient(0, c.h / 2 - 104, 0, c.h / 2);
+        cg.addColorStop(0, "rgba(0,0,0,0)");
+        cg.addColorStop(0.35, "rgba(0,0,0,0.52)");
+        cg.addColorStop(1, "rgba(0,0,0,0.88)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(-c.w / 2, c.h / 2 - 104, c.w, 104);
+      }
       ctx.restore();
 
-      ctx.strokeStyle = `rgba(255,255,255,${0.24 + aud.rms * 0.18})`;
-      ctx.lineWidth = 1.4;
-      roundRectPath(ctx, -c.w / 2, -c.h / 2, c.w, c.h, 12);
-      ctx.stroke();
+      // Sharp 1.5px crisp white editorial bounding box (Photo 4 aesthetic!)
+      ctx.strokeStyle = `rgba(255,255,255,${0.72 + aud.rms * 0.22})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-c.w / 2, -c.h / 2, c.w, c.h);
 
-      ctx.font = '700 20px "Golos Text", sans-serif';
-      ctx.fillStyle = "#F5F2EC";
+      // Clean CV index number directly above top-left corner
+      ctx.font = '600 15px "JetBrains Mono", monospace';
+      ctx.fillStyle = "rgba(190, 232, 255, 0.85)";
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
-      ctx.fillText(c.tag, -c.w / 2 + 22, c.h / 2 - 16);
+      ctx.fillText(c.id, -c.w / 2, -c.h / 2 - 5);
+
+      // Large crisp studio title (guaranteed 100% unobstructed!)
+      ctx.font = '800 28px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 12;
+      if (c.labelPos === "top") {
+        ctx.textBaseline = "top";
+        ctx.fillText(c.tag, -c.w / 2 + 18, -c.h / 2 + 16);
+      } else {
+        ctx.textBaseline = "bottom";
+        ctx.fillText(c.tag, -c.w / 2 + 18, c.h / 2 - 16);
+      }
+      resetShadow(ctx);
       ctx.restore();
     }
 
-    // Bottom Kinetic Waterfall Word Cut
+    // Bottom Kinetic Waterfall Word Cut — ENLARGED to match Act 1A monumental scale!
     const C_SWAP = barT(5);
     const beat1 = [
-      { text: "ЗДЕСЬ",   font: '800 72px "Golos Text", sans-serif', color: "#FFFFFF" },
-      { text: "ИДЕИ",    font: 'italic 400 78px "Times New Roman", serif', color: "#F5F2EC" },
-      { text: "РОЖДАЮТ", font: '800 72px "Golos Text", sans-serif', color: "#FFFFFF" },
+      { text: "ЗДЕСЬ",   font: '800 100px "Golos Text", sans-serif', color: "#FFFFFF" },
+      { text: "ИДЕИ",    font: 'italic 400 106px "Times New Roman", serif', color: "#F5F2EC" },
+      { text: "РОЖДАЮТ", font: '800 100px "Golos Text", sans-serif', color: "#FFFFFF" },
     ];
     const beat2 = [
-      { text: "РЕАЛЬНЫЕ", font: '800 72px "Golos Text", sans-serif', color: "#FFFFFF" },
-      { text: "ПРОЕКТЫ",  font: 'italic 400 78px "Times New Roman", serif', color: "#F5F2EC" },
-      { text: "2026",     font: '800 72px "Golos Text", sans-serif', color: "#5CE1E6" },
+      { text: "РЕАЛЬНЫЕ", font: '800 96px "Golos Text", sans-serif', color: "#FFFFFF" },
+      { text: "ПРОЕКТЫ",  font: 'italic 400 102px "Times New Roman", serif', color: "#F5F2EC" },
+      { text: "2026",     font: '800 96px "Golos Text", sans-serif', color: "#5CE1E6" },
     ];
 
-    const fg = ctx.createLinearGradient(0, H - 280, 0, H);
+    const fg = ctx.createLinearGradient(0, H - 290, 0, H);
     fg.addColorStop(0, "rgba(7,7,8,0)");
-    fg.addColorStop(0.50, "rgba(7,7,8,0.88)");
+    fg.addColorStop(0.45, "rgba(7,7,8,0.88)");
     fg.addColorStop(1, "rgba(7,7,8,0.98)");
     ctx.fillStyle = fg;
-    ctx.fillRect(0, H - 280, W, 280);
+    ctx.fillRect(0, H - 290, W, 290);
 
     function drawMeasuredWordRow(words, isBeat1) {
       const gap = 30;
@@ -771,17 +917,29 @@
     ctx.drawImage(cache.prismCool, -580, -420, 1160, 940);
     ctx.restore();
 
-    // Organic Pink/Magenta & Cyan Pixelized Zones + Halftone 3D Stars (ZERO equalizer!)
+    // Organic Pink/Magenta & Cyan Pixelized Zones + Rich 3D Halftone Constellation (Stars + Crystal + Torus Ring!)
     drawPixelAuraZones(ctx, cam, t, {
       alpha: 0.74,
       cell: 18,
       worldZ: -160,
     });
-    drawHalftoneStar3D(ctx, 320, 310, 94, t, {
-      seed: 5.2, alpha: 0.84, dotStep: 5, audioBoost: aud.bass,
+    drawHalftoneStar3D(ctx, 270, 255, 108, t, {
+      seed: 5.2, alpha: 0.88, dotStep: 5, audioBoost: aud.bass,
     });
-    drawHalftoneStar3D(ctx, W - 320, H - 300, 98, t, {
-      seed: 8.6, alpha: 0.84, dotStep: 5, audioBoost: aud.mid,
+    drawHalftoneStar3D(ctx, W - 270, H - 255, 112, t, {
+      seed: 8.6, alpha: 0.88, dotStep: 5, audioBoost: aud.mid,
+    });
+    drawHalftoneTorus3D(ctx, W - 285, 255, 98, t, {
+      seed: 3.4, alpha: 0.88, dotStep: 5, audioBoost: aud.mid,
+    });
+    drawHalftoneCrystal3D(ctx, 280, H - 250, 104, t, {
+      seed: 7.1, alpha: 0.88, dotStep: 5, audioBoost: aud.bass,
+    });
+    drawHalftoneCrystal3D(ctx, 138, H / 2 + 24, 52, t, {
+      seed: 12.3, alpha: 0.72, dotStep: 4, audioBoost: aud.high,
+    });
+    drawHalftoneStar3D(ctx, W - 140, H / 2 - 22, 56, t, {
+      seed: 14.8, alpha: 0.72, dotStep: 4, audioBoost: aud.high,
     });
 
     // Crisp optical aperture rings
@@ -811,9 +969,9 @@
     applyLayer3D(ctx, cam, 0, 0, 35);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = 'italic 400 72px "Times New Roman", "Georgia", serif';
+    ctx.font = 'italic 400 84px "Times New Roman", "Georgia", serif';
     ctx.fillStyle = "rgba(242,239,233,0.96)";
-    ctx.fillText("ИТОГИ ГОДА", 0, -104);
+    ctx.fillText("ИТОГИ ГОДА", 0, -114);
 
     ctx.font = '800 264px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";

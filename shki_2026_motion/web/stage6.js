@@ -25,12 +25,12 @@
   const T_END = T.END;      // 82.9768s (Bar 48 — Final Beat)
   const T1 = T.OUTRO;       // 83.8268s (Clean fade tail)
 
-  // 4 SLOWER, SUPER-READABLE FULL-BAR BEATS (1.727s EACH — 2x slower than v1!)
+  // 4 READABLE FULL-BAR FINALE BEATS powered by real Collegium Presentation stories & photos!
   const BEATS_6A = [
-    { style: "cobalt", text: "ИЗ «Я ТАК НЕ УМЕЮ»",    sub: "Первый шаг в мир креатива",       key: "studio_anim" },
-    { style: "photo",  text: "В «ВАУ, Я ЭТО СДЕЛАЛ!»", sub: "Реальные проекты и победы",       key: "awards_diploma1" },
-    { style: "photo",  text: "НОВЫЙ УРОВЕНЬ",          sub: "6 студий и одна сильная команда", key: "event_open_vr" },
-    { style: "cobalt", text: "ДАЛЬШЕ БУДЕТ ГРОМЧЕ!",   sub: "ШКИ Строитель 2026",              key: "studio_vr" },
+    { style: "cobalt", text: "УЧИМСЯ, СОЗДАВАЯ",       sub: "От идеи до реального продукта в ШКИ",         key: "pptx_yandex_pano" },
+    { style: "photo",  text: "КОМАНДА ПРОФИ",          sub: "100% педагогов прошли повышение квалификации", key: "pptx_team_award" },
+    { style: "photo",  text: "В ДИАЛОГЕ С ГОРОДОМ",    sub: "Фестивали, квесты и медиасопровождение",       key: "pptx_city_event" },
+    { style: "cobalt", text: "ДО НОВЫХ ИДЕЙ!",         sub: "Дальше будет только громче",                   key: "pptx_3d_shki" },
   ];
 
   const MONDRIAN = ["#E62020", "#F5D000", "#1048D8", "#169C48", "#FFFFFF", "#0D0D11"];
@@ -56,8 +56,8 @@
     const uIn = invLerp(T0, T0 + 0.36, t);
     const inPix = 1 + 38 * pow2In(1 - uIn);
 
-    const cutInPix  = idx > 0 ? (1 + 32 * pow2In(clamp01(1 - localT / 0.26))) : 1;
-    const cutOutPix = 1 + 32 * pow2In(clamp01((localT - (BAR - 0.24)) / 0.24));
+    const cutInPix  = idx > 0 ? (1 + 28 * pow2In(clamp01(1 - localT / 0.18))) : 1;
+    const cutOutPix = 1 + 28 * pow2In(clamp01((localT - (BAR - 0.18)) / 0.18));
 
     const punchScale = lerp(1.08, 1.0, expoOut(clamp01(localT / 0.26))) * (1 + kick * 0.012);
     const fl = camFloat(t, 0.90);
@@ -156,41 +156,43 @@
       });
     }
 
-    // Lower-third on photo beats (keeps faces clear!), centered on cobalt beats — floating in 3D!
+    // Lower-third on photo beats (keeps faces clear!), centered on cobalt beats — ENLARGED unified typography!
     const isPhoto = ch.style === "photo";
-    const slabWorldY = isPhoto ? (H / 2 - 185) : 0;
-    const slabW = 1380;
-    const slabH = isPhoto ? 204 : 260;
+    const slabWorldY = isPhoto ? (H / 2 - 190) : 0;
+    const slabW = 1480;
+    const slabH = isPhoto ? 236 : 294;
 
     ctx.save();
     applyLayer3D(ctx, cam, 0, slabWorldY, 36);
     ctx.scale(punchScale, punchScale);
-    ctx.fillStyle = ch.style === "cobalt" ? "rgba(5,5,8,0.94)" : "rgba(5,5,8,0.90)";
-    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
+    ctx.fillStyle = ch.style === "cobalt" ? "rgba(5,5,8,0.94)" : "rgba(5,5,8,0.92)";
+    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 16);
     ctx.fill();
     ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = 2.4;
-    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 14);
+    ctx.lineWidth = 2.6;
+    roundRectPath(ctx, -slabW / 2, -slabH / 2, slabW, slabH, 16);
     ctx.stroke();
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = isPhoto ? '800 74px "Golos Text", "Bahnschrift", sans-serif' : '800 84px "Golos Text", "Bahnschrift", sans-serif';
+    ctx.font = isPhoto ? '800 92px "Golos Text", "Bahnschrift", sans-serif' : '800 106px "Golos Text", "Bahnschrift", sans-serif';
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(ch.text, 0, isPhoto ? -24 : -26);
+    ctx.fillText(ch.text, 0, isPhoto ? -28 : -32);
 
-    ctx.font = '600 28px "Golos Text", sans-serif';
+    ctx.font = '600 36px "Golos Text", sans-serif';
     ctx.fillStyle = ch.style === "cobalt" ? "#5CE1E6" : "#FFD43B";
-    ctx.fillText(ch.sub, 0, isPhoto ? 48 : 64);
+    ctx.fillText(ch.sub, 0, isPhoto ? 56 : 72);
     ctx.restore();
 
-    // Tumbling 3D Halftone Stars accenting the corners
-    drawHalftoneStar3D(ctx, 185, 190, isPhoto ? 74 : 92, t, {
-      seed: 2.5 + idx, alpha: isPhoto ? 0.80 : 0.90, dotStep: 5, audioBoost: aud.bass,
-    });
-    drawHalftoneStar3D(ctx, W - 185, isPhoto ? 195 : H - 195, isPhoto ? 72 : 94, t, {
-      seed: 6.8 + idx, alpha: isPhoto ? 0.80 : 0.90, dotStep: 5, audioBoost: aud.mid,
-    });
+    // Tumbling 3D Halftone Stars accenting only cobalt beats (keeps full-bleed photo beats 100% clean!)
+    if (!isPhoto) {
+      drawHalftoneStar3D(ctx, 185, 190, 82, t, {
+        seed: 2.5 + idx, rxSpeed: 0.34, rySpeed: 0.64, alpha: 0.88, dotStep: 4, audioBoost: aud.bass,
+      });
+      drawHalftoneStar3D(ctx, W - 185, H - 195, 84, t, {
+        seed: 6.8 + idx, rxSpeed: -0.34, rySpeed: 0.60, alpha: 0.88, dotStep: 4, audioBoost: aud.mid,
+      });
+    }
 
     ctx.restore();
 
@@ -206,11 +208,11 @@
   // =========================================================================
   // 6B-1: 76.070s – 79.524s — Smooth 3D Cinema Wall of Real Kids & Events!
   // =========================================================================
-  // Replaced empty hall shki_hall_vr -> live event_vgik_talk (100% live people & kids!)
+  // 12 BEST CLEAN REAL PRESENTATION PHOTOS & RENDERS IN THE 3D CINEMA WALL (ZERO baked-in slide ribbons!)
   const WALL_KEYS = [
-    "event_vgik_talk", "awards_diploma1", "awards_diploma3", "studio_vr",
-    "project_voronets", "studio_anim", "studio_music", "event_chabrets",
-    "awards_diploma2", "studio_sound", "event_alekseevka", "studio_design2",
+    "pptx_bely_gorod", "pptx_diploma_kid1", "pptx_vr_headsets", "pptx_ai_smolensk",
+    "pptx_hall_crowd", "pptx_anim_space",   "pptx_syazd_ekb",   "pptx_vgik_exchange",
+    "pptx_sergey_cert","pptx_3d_city",      "pptx_team_award",  "pptx_3d_shki",
   ];
   const WALL_ACCENTS = ["#FF5E7E", "#FFD43B", "#0047FF", "#4BE87A", "#38C8FF", "#FF9F1C"];
 
@@ -314,11 +316,11 @@
       ctx.globalAlpha = a;
       ctx.fillStyle = "#050507";
       ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2.2;
-      roundRectPath(ctx, W / 2 - 410, H / 2 - 60, 820, 120, 12);
+      ctx.lineWidth = 2.6;
+      roundRectPath(ctx, W / 2 - 580, H / 2 - 78, 1160, 156, 16);
       ctx.fill();
       ctx.stroke();
-      ctx.font = '800 58px "Golos Text", "Bahnschrift", sans-serif';
+      ctx.font = '800 84px "Golos Text", "Bahnschrift", sans-serif';
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -458,8 +460,8 @@
       const eyY = -236 + 14 * (1 - eSub);
       ctx.save();
       ctx.globalAlpha = smoothstep(uSub);
-      ctx.font = '700 27px "Golos Text", sans-serif';
-      const label = "Г О Р О Д   С Т Р О И Т Е Л Ь";
+      ctx.font = '700 32px "Golos Text", sans-serif';
+      const label = "ГОРОД СТРОИТЕЛЬ";
       const tw = ctx.measureText(label).width;
       const ruleLen = 52 * eSub;
       ctx.strokeStyle = "rgba(92, 225, 230, 0.85)";

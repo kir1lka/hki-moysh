@@ -241,6 +241,7 @@ window.SHKI = (() => {
     images: {},
     dithers: {},
     logos: {},
+    swarm: [],
     spectrum: null,
     ringStrip: null,
     ringStripBack: null,
@@ -844,6 +845,522 @@ window.SHKI = (() => {
   }
 
   /**
+   * 3D Tumbling Faceted Halftone/Pixelized TROPHY CUP ("3D Кубок")
+   * Octagonal flared chalice bowl + twin curved handles + stem + stepped pedestal base,
+   * rendered through the same ordered 4x4 Bayer halftone dot shader (gold + cyan-white + magenta).
+   */
+  function drawHalftoneTrophy3D(ctx, x, y, size, t, opts = {}) {
+    const {
+      rxSpeed = 0.36,
+      rySpeed = 0.96,
+      rzSpeed = 0.20,
+      seed = 0,
+      alpha = 0.94,
+      dotStep = 5,
+      audioBoost = 0,
+    } = opts;
+
+    const R = size * (1 + audioBoost * 0.14);
+    const rx = Math.sin(t * rxSpeed + seed * 1.3) * 0.24;
+    const ry = t * rySpeed + seed * 2.1;
+    const rz = Math.sin(t * rzSpeed + seed * 0.8) * 0.14;
+
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+
+    function rot3(p) {
+      const [px, py, pz] = p;
+      const x1 = px * cy + pz * sy;
+      const z1 = -px * sy + pz * cy;
+      const y2 = py * cx - z1 * sx;
+      const z2 = py * sx + z1 * cx;
+      const x3 = x1 * cz - y2 * sz;
+      const y3 = x1 * sz + y2 * cz;
+      const pf = 920 / Math.max(260, 920 - z2);
+      return [x3 * pf, y3 * pf, z2];
+    }
+
+    const tris = [];
+    function pushTri(va, vb, vc, kind, twoSided = false) {
+      const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+      const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      if (nz <= 0) {
+        if (!twoSided) return;
+        nx = -nx; ny = -ny; nz = -nz;
+      }
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const ndl = clamp01(nx * -0.44 + ny * -0.50 + nz * 0.74);
+      const spec = Math.pow(clamp01(nz * 0.82 + ndl * 0.56), 2.2);
+      const zAvg = (va[2] + vb[2] + vc[2]) / 3;
+      tris.push({ va, vb, vc, ndl, spec, zAvg, kind });
+    }
+
+    // Lathe profile for trophy chalice + stem + stepped pedestal (10-sided smooth octagon)
+    const N = 10;
+    const ringsSpec = [
+      { y: -0.92, r: 0.64, kind: "gold" }, // wide chalice lip
+      { y: -0.42, r: 0.54, kind: "gold" }, // upper belly
+      { y: -0.02, r: 0.34, kind: "gold" }, // lower taper
+      { y:  0.14, r: 0.14, kind: "rim"  }, // narrow stem top
+      { y:  0.42, r: 0.15, kind: "rim"  }, // narrow stem bottom
+      { y:  0.54, r: 0.38, kind: "rim"  }, // flared collar
+      { y:  0.60, r: 0.52, kind: "base" }, // pedestal top
+      { y:  0.94, r: 0.62, kind: "base" }, // pedestal bottom
+    ];
+
+    const ringVerts = ringsSpec.map(sp => {
+      const arr = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        arr.push(rot3([Math.cos(a) * sp.r * R, sp.y * R, Math.sin(a) * sp.r * R]));
+      }
+      return arr;
+    });
+
+    for (let s = 0; s < ringsSpec.length - 1; s++) {
+      const rA = ringVerts[s], rB = ringVerts[s + 1];
+      const kind = ringsSpec[s].kind;
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N;
+        pushTri(rA[i], rA[j], rB[j], kind, false);
+        pushTri(rA[i], rB[j], rB[i], kind, false);
+      }
+    }
+
+    // Dark recessed chalice top rim cap & solid pedestal bottom cap
+    const topCenter = rot3([0, -0.76 * R, 0]);
+    const botCenter = rot3([0,  0.94 * R, 0]);
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      pushTri(topCenter, ringVerts[0][j], ringVerts[0][i], "inner", false);
+      pushTri(botCenter, ringVerts[ringsSpec.length - 1][i], ringVerts[ringsSpec.length - 1][j], "base", false);
+    }
+
+    // Twin sculpted curved handles on left & right of chalice bowl (two-sided 3D ribbons!)
+    const hPts = [
+      [0.56, -0.78], [0.92, -0.70], [0.96, -0.34], [0.76, -0.10], [0.38, -0.08],
+    ];
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < hPts.length - 1; k++) {
+        const [x0, y0] = hPts[k];
+        const [x1, y1] = hPts[k + 1];
+        const dx = x1 - x0, dy = y1 - y0;
+        const ln = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / ln) * 0.11, ny = (dx / ln) * 0.11;
+        const p0 = rot3([side * (x0 - nx) * R, (y0 - ny) * R,  0.05 * R]);
+        const p1 = rot3([side * (x0 + nx) * R, (y0 + ny) * R, -0.05 * R]);
+        const p2 = rot3([side * (x1 + nx) * R, (y1 + ny) * R, -0.05 * R]);
+        const p3 = rot3([side * (x1 - nx) * R, (y1 - ny) * R,  0.05 * R]);
+        pushTri(p0, p1, p2, "handle", true);
+        pushTri(p0, p2, p3, "handle", true);
+      }
+    }
+
+    // Bright cyan-white emblem plate on front & back of pedestal
+    for (const zSign of [-1, 1]) {
+      const pl = [
+        rot3([-0.26 * R, 0.68 * R, zSign * 0.57 * R]),
+        rot3([ 0.26 * R, 0.68 * R, zSign * 0.57 * R]),
+        rot3([ 0.28 * R, 0.86 * R, zSign * 0.61 * R]),
+        rot3([-0.28 * R, 0.86 * R, zSign * 0.61 * R]),
+      ];
+      if (zSign > 0) {
+        pushTri(pl[0], pl[1], pl[2], "emblem", false);
+        pushTri(pl[0], pl[2], pl[3], "emblem", false);
+      } else {
+        pushTri(pl[1], pl[0], pl[3], "emblem", false);
+        pushTri(pl[1], pl[3], pl[2], "emblem", false);
+      }
+    }
+
+    tris.sort((p, q) => p.zAvg - q.zAvg);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const tr of tris) {
+      for (const v of [tr.va, tr.vb, tr.vc]) {
+        if (v[0] < minX) minX = v[0];
+        if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1];
+        if (v[1] > maxY) maxY = v[1];
+      }
+    }
+    const pad = dotStep * 2;
+    minX = Math.floor((minX - pad) / dotStep) * dotStep;
+    maxX = Math.ceil((maxX + pad) / dotStep) * dotStep;
+    minY = Math.floor((minY - pad) / dotStep) * dotStep;
+    maxY = Math.ceil((maxY + pad) / dotStep) * dotStep;
+
+    function ptInTri(px, py, a, b, c) {
+      const d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1]);
+      const d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1]);
+      const d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1]);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+
+    const gg = ctx.createRadialGradient(0, -R * 0.1, R * 0.1, 0, -R * 0.1, R * 1.15);
+    gg.addColorStop(0, "rgba(255, 212, 60, 0.26)");
+    gg.addColorStop(0.55, "rgba(92, 225, 230, 0.12)");
+    gg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(0, -R * 0.1, R * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    const dotBase = dotStep * 0.45;
+    for (let gy = minY; gy <= maxY; gy += dotStep) {
+      const by = ((Math.round(gy / dotStep) % 4) + 4) % 4;
+      for (let gx = minX; gx <= maxX; gx += dotStep) {
+        const bx = ((Math.round(gx / dotStep) % 4) + 4) % 4;
+        const thresh = (BAYER4[by][bx] + 0.5) / 16.0;
+
+        let hit = null;
+        for (let k = tris.length - 1; k >= 0; k--) {
+          const tr = tris[k];
+          if (ptInTri(gx, gy, tr.va, tr.vb, tr.vc)) {
+            hit = tr;
+            break;
+          }
+        }
+        if (!hit) continue;
+
+        const lum = clamp01((hit.kind === "inner" ? 0.18 : 0.30) + hit.ndl * 0.56 + hit.spec * 0.42);
+        if (lum < thresh * 0.56) continue;
+        const rDot = dotBase * lerp(0.58, 1.08, lum);
+
+        let colA, colB, colC;
+        if (hit.kind === "base") {
+          colA = [225, 248, 255]; colB = [235, 52, 142]; colC = [76, 18, 82];
+        } else if (hit.kind === "emblem") {
+          colA = [255, 255, 255]; colB = [170, 248, 255]; colC = [64, 210, 232];
+        } else if (hit.kind === "inner") {
+          colA = [255, 210, 120]; colB = [156, 66, 26]; colC = [58, 16, 42];
+        } else if (hit.kind === "handle" || hit.kind === "rim") {
+          colA = [255, 252, 220]; colB = [255, 192, 52]; colC = [165, 62, 52];
+        } else {
+          colA = [255, 254, 224]; colB = [255, 214, 56]; colC = [188, 86, 36];
+        }
+
+        let rr, ggC, bb;
+        if (hit.spec > 0.44 || lum > 0.78) {
+          const u = clamp01((lum - 0.60) / 0.40);
+          rr = Math.round(lerp(colB[0], colA[0], u));
+          ggC = Math.round(lerp(colB[1], colA[1], u));
+          bb = Math.round(lerp(colB[2], colA[2], u));
+        } else {
+          const u = clamp01(lum / 0.72);
+          rr = Math.round(lerp(colC[0], colB[0], u));
+          ggC = Math.round(lerp(colC[1], colB[1], u));
+          bb = Math.round(lerp(colC[2], colB[2], u));
+        }
+        ctx.fillStyle = `rgb(${rr},${ggC},${bb})`;
+        ctx.fillRect(gx - rDot, gy - rDot, rDot * 2, rDot * 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 3D Tumbling Faceted Halftone CRYSTAL / OCTAHEDRON DIAMOND (Y2K / cyber-editorial 3D element!)
+   */
+  function drawHalftoneCrystal3D(ctx, x, y, size, t, opts = {}) {
+    const {
+      rxSpeed = 0.54,
+      rySpeed = 1.08,
+      rzSpeed = 0.30,
+      seed = 0,
+      alpha = 0.90,
+      dotStep = 5,
+      audioBoost = 0,
+      accentA = [225, 252, 255],
+      accentB = [92, 225, 230],
+      accentC = [196, 36, 138],
+    } = opts;
+
+    const R = size * (1 + audioBoost * 0.16);
+    const rx = t * rxSpeed + seed * 1.7;
+    const ry = t * rySpeed + seed * 2.5;
+    const rz = t * rzSpeed + seed * 0.9;
+
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+
+    function rot3(p) {
+      const [px, py, pz] = p;
+      const x1 = px * cy + pz * sy;
+      const z1 = -px * sy + pz * cy;
+      const y2 = py * cx - z1 * sx;
+      const z2 = py * sx + z1 * cx;
+      const x3 = x1 * cz - y2 * sz;
+      const y3 = x1 * sz + y2 * cz;
+      const pf = 920 / Math.max(260, 920 - z2);
+      return [x3 * pf, y3 * pf, z2];
+    }
+
+    // Elongated 6-sided double-pyramid crystal (12 sharp glossy facets)
+    const sides = 6;
+    const midR = R * 0.62;
+    const topV = rot3([0, -R * 1.08, 0]);
+    const botV = rot3([0,  R * 1.08, 0]);
+    const midV = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      midV.push(rot3([Math.cos(a) * midR, 0, Math.sin(a) * midR]));
+    }
+
+    const tris = [];
+    function pushTri(va, vb, vc) {
+      const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+      const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      if (nz <= 0) return;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const ndl = clamp01(nx * -0.45 + ny * -0.52 + nz * 0.72);
+      const spec = Math.pow(clamp01(nz * 0.85 + ndl * 0.52), 2.4);
+      tris.push({ va, vb, vc, ndl, spec, zAvg: (va[2] + vb[2] + vc[2]) / 3 });
+    }
+
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      pushTri(topV, midV[i], midV[j]);
+      pushTri(botV, midV[j], midV[i]);
+    }
+    tris.sort((p, q) => p.zAvg - q.zAvg);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const v of [topV, botV, ...midV]) {
+      if (v[0] < minX) minX = v[0];
+      if (v[0] > maxX) maxX = v[0];
+      if (v[1] < minY) minY = v[1];
+      if (v[1] > maxY) maxY = v[1];
+    }
+    const pad = dotStep * 2;
+    minX = Math.floor((minX - pad) / dotStep) * dotStep;
+    maxX = Math.ceil((maxX + pad) / dotStep) * dotStep;
+    minY = Math.floor((minY - pad) / dotStep) * dotStep;
+    maxY = Math.ceil((maxY + pad) / dotStep) * dotStep;
+
+    function ptInTri(px, py, a, b, c) {
+      const d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1]);
+      const d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1]);
+      const d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1]);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+
+    const gg = ctx.createRadialGradient(0, 0, R * 0.08, 0, 0, R * 1.05);
+    gg.addColorStop(0, `rgba(${accentB[0]},${accentB[1]},${accentB[2]},0.24)`);
+    gg.addColorStop(0.55, `rgba(${accentC[0]},${accentC[1]},${accentC[2]},0.12)`);
+    gg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    const dotBase = dotStep * 0.45;
+    for (let gy = minY; gy <= maxY; gy += dotStep) {
+      const by = ((Math.round(gy / dotStep) % 4) + 4) % 4;
+      for (let gx = minX; gx <= maxX; gx += dotStep) {
+        const bx = ((Math.round(gx / dotStep) % 4) + 4) % 4;
+        const thresh = (BAYER4[by][bx] + 0.5) / 16.0;
+        let hit = null;
+        for (let k = tris.length - 1; k >= 0; k--) {
+          const tr = tris[k];
+          if (ptInTri(gx, gy, tr.va, tr.vb, tr.vc)) { hit = tr; break; }
+        }
+        if (!hit) continue;
+        const lum = clamp01(0.28 + hit.ndl * 0.56 + hit.spec * 0.46);
+        if (lum < thresh * 0.60) continue;
+        const rDot = dotBase * lerp(0.56, 1.08, lum);
+        let rr, ggC, bb;
+        if (hit.spec > 0.46 || lum > 0.78) {
+          const u = clamp01((lum - 0.60) / 0.40);
+          rr = Math.round(lerp(accentB[0], accentA[0], u));
+          ggC = Math.round(lerp(accentB[1], accentA[1], u));
+          bb = Math.round(lerp(accentB[2], accentA[2], u));
+        } else {
+          const u = clamp01(lum / 0.72);
+          rr = Math.round(lerp(accentC[0], accentB[0], u));
+          ggC = Math.round(lerp(accentC[1], accentB[1], u));
+          bb = Math.round(lerp(accentC[2], accentB[2], u));
+        }
+        ctx.fillStyle = `rgb(${rr},${ggC},${bb})`;
+        ctx.fillRect(gx - rDot, gy - rDot, rDot * 2, rDot * 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 3D Tumbling Faceted Halftone TORUS / OPTICAL RING (echoes SHKI lens ring identity!)
+   */
+  function drawHalftoneTorus3D(ctx, x, y, size, t, opts = {}) {
+    const {
+      rxSpeed = 0.48,
+      rySpeed = 0.86,
+      rzSpeed = 0.25,
+      seed = 0,
+      alpha = 0.90,
+      dotStep = 5,
+      audioBoost = 0,
+      accentA = [235, 252, 255],
+      accentB = [255, 78, 162],
+      accentC = [52, 118, 255],
+    } = opts;
+
+    const R = size * 0.74 * (1 + audioBoost * 0.14);
+    const rTube = size * 0.27 * (1 + audioBoost * 0.10);
+    const rx = 0.68 + Math.sin(t * rxSpeed + seed * 1.4) * 0.45;
+    const ry = t * rySpeed + seed * 2.2;
+    const rz = Math.sin(t * rzSpeed + seed * 0.7) * 0.35;
+
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+
+    function rot3(p) {
+      const [px, py, pz] = p;
+      const x1 = px * cy + pz * sy;
+      const z1 = -px * sy + pz * cy;
+      const y2 = py * cx - z1 * sx;
+      const z2 = py * sx + z1 * cx;
+      const x3 = x1 * cz - y2 * sz;
+      const y3 = x1 * sz + y2 * cz;
+      const pf = 920 / Math.max(260, 920 - z2);
+      return [x3 * pf, y3 * pf, z2];
+    }
+
+    const segU = 14, segV = 7;
+    const grid = [];
+    for (let u = 0; u < segU; u++) {
+      const a = (u / segU) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const row = [];
+      for (let v = 0; v < segV; v++) {
+        const b = (v / segV) * Math.PI * 2;
+        const rr = R + rTube * Math.cos(b);
+        row.push(rot3([rr * ca, rr * sa, rTube * Math.sin(b)]));
+      }
+      grid.push(row);
+    }
+
+    const tris = [];
+    function pushTri(va, vb, vc) {
+      const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+      const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      if (nz <= 0) return;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const ndl = clamp01(nx * -0.45 + ny * -0.52 + nz * 0.72);
+      const spec = Math.pow(clamp01(nz * 0.84 + ndl * 0.54), 2.3);
+      tris.push({ va, vb, vc, ndl, spec, zAvg: (va[2] + vb[2] + vc[2]) / 3 });
+    }
+
+    for (let u = 0; u < segU; u++) {
+      const un = (u + 1) % segU;
+      for (let v = 0; v < segV; v++) {
+        const vn = (v + 1) % segV;
+        const p00 = grid[u][v], p10 = grid[un][v], p11 = grid[un][vn], p01 = grid[u][vn];
+        pushTri(p00, p10, p11);
+        pushTri(p00, p11, p01);
+      }
+    }
+    tris.sort((p, q) => p.zAvg - q.zAvg);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const tr of tris) {
+      for (const v of [tr.va, tr.vb, tr.vc]) {
+        if (v[0] < minX) minX = v[0];
+        if (v[0] > maxX) maxX = v[0];
+        if (v[1] < minY) minY = v[1];
+        if (v[1] > maxY) maxY = v[1];
+      }
+    }
+    const pad = dotStep * 2;
+    minX = Math.floor((minX - pad) / dotStep) * dotStep;
+    maxX = Math.ceil((maxX + pad) / dotStep) * dotStep;
+    minY = Math.floor((minY - pad) / dotStep) * dotStep;
+    maxY = Math.ceil((maxY + pad) / dotStep) * dotStep;
+
+    function ptInTri(px, py, a, b, c) {
+      const d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1]);
+      const d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1]);
+      const d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1]);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos);
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+
+    const gg = ctx.createRadialGradient(0, 0, size * 0.12, 0, 0, size * 1.12);
+    gg.addColorStop(0, `rgba(${accentB[0]},${accentB[1]},${accentB[2]},0.20)`);
+    gg.addColorStop(0.55, `rgba(${accentC[0]},${accentC[1]},${accentC[2]},0.12)`);
+    gg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 1.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    const dotBase = dotStep * 0.45;
+    for (let gy = minY; gy <= maxY; gy += dotStep) {
+      const by = ((Math.round(gy / dotStep) % 4) + 4) % 4;
+      for (let gx = minX; gx <= maxX; gx += dotStep) {
+        const bx = ((Math.round(gx / dotStep) % 4) + 4) % 4;
+        const thresh = (BAYER4[by][bx] + 0.5) / 16.0;
+        let hit = null;
+        for (let k = tris.length - 1; k >= 0; k--) {
+          const tr = tris[k];
+          if (ptInTri(gx, gy, tr.va, tr.vb, tr.vc)) { hit = tr; break; }
+        }
+        if (!hit) continue;
+        const lum = clamp01(0.28 + hit.ndl * 0.56 + hit.spec * 0.44);
+        if (lum < thresh * 0.58) continue;
+        const rDot = dotBase * lerp(0.56, 1.08, lum);
+        let rr, ggC, bb;
+        if (hit.spec > 0.46 || lum > 0.78) {
+          const u = clamp01((lum - 0.60) / 0.40);
+          rr = Math.round(lerp(accentB[0], accentA[0], u));
+          ggC = Math.round(lerp(accentB[1], accentA[1], u));
+          bb = Math.round(lerp(accentB[2], accentA[2], u));
+        } else {
+          const u = clamp01(lum / 0.72);
+          rr = Math.round(lerp(accentC[0], accentB[0], u));
+          ggC = Math.round(lerp(accentC[1], accentB[1], u));
+          bb = Math.round(lerp(accentC[2], accentB[2], u));
+        }
+        ctx.fillStyle = `rgb(${rr},${ggC},${bb})`;
+        ctx.fillRect(gx - rDot, gy - rDot, rDot * 2, rDot * 2);
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
    * Organic Track-Reactive Pixelized Color Zones / Halftone Clouds ("области с пикселизацией")
    * Soft glowing pink/magenta/cobalt-cyan regions rendered through an ordered Bayer pixel grid
    * so they breathe, drift, and shimmer naturally to the real track FFT — zero bar equalizers!
@@ -1424,25 +1941,52 @@ window.SHKI = (() => {
     }
   }
 
-  // Asset loader
-  function loadImage(url) {
+  // Reliable asset loader with concurrency limit + automatic retry (prevents dropped local HTTP connections!)
+  function loadImage(url, retries = 3) {
     return new Promise((resolve) => {
-      const im = new Image();
-      im.onload = () => resolve(im);
-      im.onerror = () => { console.warn("Failed image:", url); resolve(null); };
-      im.src = url;
+      let attempt = 0;
+      function tryLoad() {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => {
+          attempt++;
+          if (attempt <= retries) {
+            setTimeout(tryLoad, 40 * attempt);
+          } else {
+            console.warn("Failed image after retries:", url);
+            resolve(null);
+          }
+        };
+        im.src = attempt === 0 ? url : `${url}?r=${attempt}`;
+      }
+      tryLoad();
     });
+  }
+
+  async function runBatched(tasks, concurrency = 12) {
+    let idx = 0;
+    async function worker() {
+      while (idx < tasks.length) {
+        const myIdx = idx++;
+        await tasks[myIdx]();
+      }
+    }
+    const workers = [];
+    for (let i = 0; i < Math.min(concurrency, tasks.length); i++) {
+      workers.push(worker());
+    }
+    await Promise.all(workers);
   }
 
   async function loadAllAssets() {
     buildProceduralCaches();
     const res = await fetch("../assets/manifest.json");
     const manifest = await res.json();
-    const jobs = [];
+    const tasks = [];
     for (const [k, info] of Object.entries(manifest)) {
-      jobs.push(loadImage("../" + info.land).then(im => { cache.images[k] = im; }));
-      jobs.push(loadImage("../" + info.card).then(im => { cache.images[k + "_card"] = im; }));
-      jobs.push(loadImage("../" + info.dither).then(im => { cache.dithers[k] = im; }));
+      tasks.push(() => loadImage("../" + info.land).then(im => { cache.images[k] = im; }));
+      tasks.push(() => loadImage("../" + info.card).then(im => { cache.images[k + "_card"] = im; }));
+      tasks.push(() => loadImage("../" + info.dither).then(im => { cache.dithers[k] = im; }));
     }
     const logos = [
       ["ring_solid_dark",    "../assets/brand/ring_solid_dark.png"],
@@ -1453,15 +1997,32 @@ window.SHKI = (() => {
       ["wordmarks_light",    "../assets/brand/wordmarks_light.png"],
     ];
     for (const [k, u] of logos) {
-      jobs.push(loadImage(u).then(im => { cache.logos[k] = im; }));
+      tasks.push(() => loadImage(u).then(im => { cache.logos[k] = im; }));
     }
-    jobs.push(
+    tasks.push(() =>
       fetch("../assets/audio/spectrum.json")
         .then(r => r.ok ? r.json() : null)
         .then(sp => { cache.spectrum = sp; })
         .catch(() => { cache.spectrum = null; })
     );
-    await Promise.all(jobs);
+    // Optional Z-archive swarm thumbnails for Act 3B overlapping photo avalanche
+    const swarmList = await fetch("../assets/swarm/swarm_manifest.json")
+      .then(r => r.ok ? r.json() : [])
+      .catch(() => []);
+    cache.swarm = new Array(swarmList.length).fill(null);
+    for (let i = 0; i < swarmList.length; i++) {
+      const idx = i;
+      const url = "../" + swarmList[i];
+      tasks.push(() => loadImage(url).then(im => { cache.swarm[idx] = im; }));
+    }
+    // Official Collegium PPTX photos & project renders for Acts 4-6
+    const pptxMap = await fetch("../assets/pptx/pptx_manifest.json")
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => ({}));
+    for (const [k, relPath] of Object.entries(pptxMap)) {
+      tasks.push(() => loadImage("../" + relPath).then(im => { cache.images[k] = im; }));
+    }
+    await runBatched(tasks, 16);
     ensureRingStrips();
     return manifest;
   }
@@ -1548,7 +2109,7 @@ window.SHKI = (() => {
     bezier, aeBell, aeBellFast, aeBellSoft, smoothstep, bellSin,
     pow2In, pow2Out, pow3In, pow3Out, pow4In, pow4Out, expoOut, backOut, nudgeCurve,
     zFactor, camFloat, applyLayer3D, project3D, resetShadow, roundRectPath, drawCover, drawWipeText,
-    drawDust3D, ruPlural, getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawHalftoneMedal3D, drawPixelAuraZones, drawAudioVisualizer,
+    drawDust3D, ruPlural, getAudio, drawRotatingSHKIRing, drawHalftoneStar3D, drawHalftoneMedal3D, drawHalftoneTrophy3D, drawHalftoneCrystal3D, drawHalftoneTorus3D, drawPixelAuraZones, drawAudioVisualizer,
     cache, loadAllAssets, registerStage, initDisplay, seek,
   };
 })();

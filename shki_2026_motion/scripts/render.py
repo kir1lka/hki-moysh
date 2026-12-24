@@ -6,9 +6,8 @@ import time
 import threading
 import argparse
 import subprocess
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import numpy as np
-from scipy.signal import butter, sosfilt
 from PIL import Image, ImageDraw
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
@@ -27,7 +26,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 def start_server():
-    server = HTTPServer(("127.0.0.1", 0), QuietHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
     port = server.server_address[1]
     th = threading.Thread(target=server.serve_forever, daemon=True)
     th.start()
@@ -88,9 +87,10 @@ def apply_music_automation(music, st0, SR):
     if n < 64:
         return music
     times = st0 + np.arange(n, dtype=np.float32) / float(SR)
-    # Precompute warm 680Hz low-pass filtered stem once
-    sos_lp = butter(4, 680.0 / (SR * 0.5), btype="low", output="sos")
-    muffled = sosfilt(sos_lp, music, axis=0).astype(np.float32)
+    # Precompute warm 680Hz 4th-order Butterworth low-pass filtered stem (pure NumPy, zero scipy dependency!)
+    freqs = np.fft.rfftfreq(n, d=1.0 / float(SR)).astype(np.float32)
+    h_lp = 1.0 / np.sqrt(1.0 + (freqs / 680.0) ** 8)
+    muffled = np.fft.irfft(np.fft.rfft(music, axis=0) * h_lp[:, None], n=n, axis=0).astype(np.float32)
 
     wet = np.zeros(n, dtype=np.float32)
     gain = np.ones(n, dtype=np.float32)
