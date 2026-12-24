@@ -27,10 +27,10 @@ window.SHKI = (() => {
     ACT3:  PHASE + 16 * BAR,              // 27.7251s — Riser / Color Grid Displacement + 8mm Dome
     STILL: PHASE + 23 * BAR,              // 39.8114s — Stillness Before Climax
     DROP1: PHASE + 24 * BAR,              // 41.5380s — MASSIVE DROP 1 (Cobalt Op-Art + Blue Photos)
-    ACT5A: PHASE + 28 * BAR,              // 48.4445s — КОЛЛАБОРАЦИИ (6 full bars = 10.36s, big & close!)
-    ACT5B: PHASE + 34 * BAR,              // 58.8042s — ПРЕПОДАВАТЕЛИ (6 full bars = 10.36s, slow & huge ФИО!)
+    ACT5A: PHASE + 28 * BAR,              // 48.4445s — ПРОЕКТЫ И КОЛЛАБОРАЦИИ (5 bars = 8.63s, silky diagonal flights!)
+    ACT5B: PHASE + 33 * BAR,              // 57.0776s — ПРЕПОДАВАТЕЛИ (8 full bars = 13.81s = 2.30s per teacher!)
     ACT5:  PHASE + 28 * BAR,              // alias
-    ACT6:  PHASE + 40 * BAR,              // 69.1639s — Choppy Groove Finale (4 slower readable beats + clean monolith)
+    ACT6:  PHASE + 41 * BAR,              // 70.8905s — Choppy Groove Finale (3 punchy beats + 3D cloud + loop monolith)
     END:   PHASE + 48 * BAR,              // 82.9768s — Final Resolution
     OUTRO: PHASE + 48 * BAR + 0.85,       // 83.8268s — Clean fade tail
   };

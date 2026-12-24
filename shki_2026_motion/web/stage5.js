@@ -115,8 +115,8 @@
   }
 
   function eval5APath(lt, dur) {
-    const slot = dur / SCAN_NODES.length; // 2.59s per stop!
-    const moveDur = 0.84;                 // silky diagonal swoop between stops (leaving 1.75s calm dwell!)
+    const slot = dur / SCAN_NODES.length; // ~2.158s per stop across 5 bars
+    const moveDur = 1.08;                 // extra-silky C1-continuous diagonal flight!
     const k = clamp(Math.floor(lt / slot), 0, SCAN_NODES.length - 1);
     const inSlot = lt - k * slot;
 
@@ -127,17 +127,17 @@
     if (k > 0 && inSlot < moveDur) {
       const prev = SCAN_NODES[k - 1];
       const curr = SCAN_NODES[k];
-      const u = inSlot / moveDur;
-      const e = aeBellFast(u);
-      // Slight graceful arc along the diagonal flight
-      const midArcY = (k % 2 === 1 ? -55 : 55) * Math.sin(u * Math.PI);
+      const u = clamp01(inSlot / moveDur);
+      // Buttery-smooth AE Soft Bell (zero harsh mid-velocity jerk!)
+      const e = aeBellSoft(u);
+      const midArcY = (k % 2 === 1 ? -46 : 46) * Math.sin(u * Math.PI);
       x = lerp(prev.x, curr.x, e);
       y = lerp(prev.y, curr.y, e) + midArcY;
-      travelAmt = Math.sin(u * Math.PI);
-      // Pull camera out gracefully during diagonal flight so you see both orbs & glowing conduit!
-      zoom = logLerp(1.08, 0.78, smoothstep(travelAmt));
+      travelAmt = Math.pow(Math.sin(u * Math.PI), 1.4);
+      // Gentle cinematic pull-out during flight (1.06 -> 0.89 -> 1.06, zero abrupt jump!)
+      zoom = logLerp(1.06, 0.89, travelAmt);
       const dySign = Math.sign(curr.y - prev.y);
-      bank = dySign * 0.028 * travelAmt;
+      bank = dySign * 0.016 * travelAmt;
       activeEdge = k - 1;
       edgeU = e;
       rgb = [
@@ -147,10 +147,11 @@
       ];
     } else {
       const curr = SCAN_NODES[k];
-      const dwellU = k === 0 ? clamp01(inSlot / slot) : clamp01((inSlot - moveDur) / (slot - moveDur));
-      x = curr.x + lerp(-10, 10, dwellU);
-      y = curr.y + lerp(6, -6, dwellU);
-      zoom = logLerp(1.06, 1.12, aeBellSoft(dwellU));
+      const dwellU = k === 0 ? clamp01(inSlot / slot) : clamp01((inSlot - moveDur) / Math.max(0.01, slot - moveDur));
+      // Zero position jump at slot boundaries: smooth sine breath starts & ends at exact 0!
+      x = curr.x;
+      y = curr.y;
+      zoom = 1.06 + Math.sin(dwellU * Math.PI) * 0.032;
       travelAmt = 0;
     }
     return { x, y, zoom, bank, travelAmt, activeEdge, edgeU, activeIdx: k, rgb };
@@ -159,7 +160,7 @@
   function draw5A(ctx, t) {
     const aud = getAudio(t);
     const lt = t - T0;
-    const dur = T_MID - T0; // 10.3597s
+    const dur = T_MID - T0; // 8.6331s (5 full bars)
 
     const uIn = invLerp(T0, T0 + 0.42, t);
     const inX = 220 * (1 - pow4Out(uIn));
@@ -171,13 +172,21 @@
     const exitFade = 1 - smoothstep(invLerp(T_MID - 0.36, T_MID, t));
     const exitPix = 1 + 38 * pow2In(uExit);
 
+    // Critically-damped smooth Steadicam blend across 3 micro-samples for liquid-smooth flight curves!
     const path = eval5APath(lt, dur);
-    const fl = camFloat(t, 0.75);
+    const pathLag1 = eval5APath(Math.max(0, lt - 0.075), dur);
+    const pathLag2 = eval5APath(Math.max(0, lt - 0.150), dur);
+    const smoothX = path.x * 0.50 + pathLag1.x * 0.34 + pathLag2.x * 0.16;
+    const smoothY = path.y * 0.50 + pathLag1.y * 0.34 + pathLag2.y * 0.16;
+    const smoothZoom = path.zoom * 0.55 + pathLag1.zoom * 0.30 + pathLag2.zoom * 0.15;
+    const smoothBank = path.bank * 0.55 + pathLag1.bank * 0.30 + pathLag2.bank * 0.15;
+
+    const fl = camFloat(t, 0.58);
     const cam = {
-      x: path.x + fl.dx * 0.65,
-      y: path.y + 42 + fl.dy * 0.65, // slight vertical offset so orb + bottom caption center cleanly above footer
-      zoom: path.zoom * fl.dZoom,
-      roll: path.bank + fl.dRoll * 0.6,
+      x: smoothX + fl.dx * 0.55,
+      y: smoothY + 42 + fl.dy * 0.55,
+      zoom: smoothZoom * fl.dZoom,
+      roll: smoothBank + fl.dRoll * 0.50,
     };
 
     ctx.fillStyle = "#040407";
@@ -665,12 +674,12 @@
     ctx.fillText(m.last, rx, -50 + 115 * (1 - uName2));
     ctx.restore();
 
-    // 5C. Accent horizontal rule animated smoothly across the slot
-    const ruleW = 920 * expoOut(clamp01((localT - 0.08) / 0.30));
-    ctx.fillStyle = "rgba(255,255,255,0.16)";
-    ctx.fillRect(rx, 46, 920, 3);
+    // 5C. Clean STATIC architectural divider line (NO duplicate second timer bar!)
+    const divReveal = expoOut(clamp01((localT - 0.06) / 0.24));
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(rx, 46, 920 * divReveal, 2);
     ctx.fillStyle = accentHex;
-    ctx.fillRect(rx, 46, Math.max(0, ruleW * lerp(0.28, 1.0, slotU)), 4);
+    ctx.fillRect(rx, 45, 136 * divReveal, 4);
 
     // 5D. HUGE CRYSTAL-READABLE 2026 ACHIEVEMENT HIGHLIGHT (44px SemiBold, 2 crisp lines!)
     const uWin = smoothstep(clamp01((localT - 0.10) / 0.24));

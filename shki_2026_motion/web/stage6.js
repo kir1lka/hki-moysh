@@ -25,11 +25,10 @@
   const T_END = T.END;      // 82.9768s (Bar 48 — Final Beat)
   const T1 = T.OUTRO;       // 83.8268s (Clean fade tail)
 
-  // 4 READABLE FULL-BAR FINALE BEATS powered by real Collegium Presentation stories & photos!
+  // 3 READABLE FULL-BAR FINALE BEATS powered by real Collegium Presentation stories & photos (Bars 41–44 = 5.18s)!
   const BEATS_6A = [
-    { style: "cobalt", text: "УЧИМСЯ, СОЗДАВАЯ",       sub: "От идеи до реального продукта в ШКИ",         key: "pptx_yandex_pano" },
+    { style: "cobalt", text: "УЧИМСЯ, СОЗДАВАЯ",       sub: "От идеи до реального продукта в ШКИ",          key: "pptx_yandex_pano" },
     { style: "photo",  text: "КОМАНДА ПРОФИ",          sub: "100% педагогов прошли повышение квалификации", key: "pptx_team_award" },
-    { style: "photo",  text: "В ДИАЛОГЕ С ГОРОДОМ",    sub: "Фестивали, квесты и медиасопровождение",       key: "pptx_city_event" },
     { style: "cobalt", text: "ДО НОВЫХ ИДЕЙ!",         sub: "Дальше будет только громче",                   key: "pptx_3d_shki" },
   ];
 
@@ -48,7 +47,7 @@
     const aud = getAudio(t);
     const lt = t - T0;
     const kick = beatPulse(t, 160, 0.16);
-    const idx = clamp(Math.floor(lt / BAR), 0, 3);
+    const idx = clamp(Math.floor(lt / BAR), 0, BEATS_6A.length - 1);
     const localT = lt - idx * BAR;
     const u = localT / BAR;
     const ch = BEATS_6A[idx];
